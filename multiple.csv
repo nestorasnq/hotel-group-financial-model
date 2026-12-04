@@ -1,0 +1,5 @@
+item,value,source
+chosen,10,"made up, round, inside the published range below; step 7's DCF tests it"
+reference,14.93,"Damodaran (NYU Stern), EV/EBITDA, US Hotel/Gaming, 63 firms with positive EBITDA, data as of January 2026: pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html"
+reference,10.7,"Siblis Research, median EV/EBITDA, listed hotels, restaurants & leisure, US, 30 Sep 2026: siblisresearch.com/valuation-multiples-by-industry/hotels-restaurants-leisure/"
+reference,7.6,"Siblis Research, median EV/EBITDA, listed hotels, restaurants & leisure, Europe, 30 Sep 2026: siblisresearch.com/valuation-multiples-by-industry/hotels-restaurants-leisure/"

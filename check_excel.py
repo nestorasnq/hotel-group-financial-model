@@ -2,7 +2,7 @@
 
 1. Inputs   - every blue input cell equals the CSV file it came from.
 2. Formulas - every result is a formula (no typed-in numbers), and each repeated row
-              uses the same formula as the first row of its table.
+              uses the same formula as the first row of its table (and each hotel column the same as City's).
 3. Results  - every Excel result equals model.py, which does the same maths in Python.
 4. Checks   - the workbook's own checks (sheet Checks) show what model.py expects.
 5. Change   - change a few inputs in a copy, let LibreOffice recalculate it, and confirm
@@ -82,6 +82,25 @@ def check_inputs(wbf, inp):
         for k_, key in enumerate(["receivables_eur", "inventory_eur", "payables_eur"]):
             bad += rt.cell(5 + k_, 2 + j).value != float(bal[h][key])
     rec(bad == 0, f"input Returns!B5:D7 = balances_2025.csv ({bad} different)")
+    dd = wbf["Due diligence"]
+    bad = 0
+    for i, a in enumerate(inp["dd_adjustments"]):
+        r = 6 + i
+        vals = [dd.cell(r, col).value for col in range(1, 6)]
+        bad += vals != [a["hotel"], a["account"], a["kind"], float(a["amount_eur"]), a["note"]]
+    rec(bad == 0, f"input Due diligence!A6:E{5 + len(inp['dd_adjustments'])} = dd_adjustments.csv ({bad} different)")
+    nd = {(x["item"], x["hotel"]): float(x["amount_eur"]) for x in inp["net_debt"]}
+    r_loan, r_cash = find_row(dd, "Bank loan (the group's)"), find_row(dd, "Cash")
+    r_bon = find_row(dd, "Accrued 2025 bonuses, paid Feb 2026 (debt-like)")
+    bad = dd.cell(r_loan, 5).value != nd[("bank_loan", "Group")]
+    for j, h in enumerate(model.HOTELS):
+        bad += dd.cell(r_cash, 2 + j).value != nd[("cash", h)]
+        bad += dd.cell(r_bon, 2 + j).value != nd[("accrued_bonuses", h)]
+    rec(bad == 0, f"input Due diligence loan, cash and bonuses = net_debt_2025.csv ({bad} different)")
+    r_m = find_row(dd, "Multiple used (made up)")
+    want = [float(x["value"]) for x in inp["multiple"]]           # chosen first, then the references
+    got = [dd.cell(r_m + i, 2).value for i in range(len(want))]
+    rec(got == want, f"input Due diligence multiple and reference points = multiple.csv ({got})")
 
 
 # ---------------------------------------------------------------- 2. formulas
@@ -99,7 +118,8 @@ def check_formulas(wbf):
                     typed.append(f"{ws.title}!{cell.coordinate}")
     rec(not typed, "every number that is not a blue input is a formula" + (f" — typed numbers at {typed[:10]}" if typed else ""))
     # repeated rows: each row's formula must be the first row's formula, moved down
-    tables = [("KPIs", 5, 7, "GHIJ"), ("Data", 5, 50, "FGHI"), ("Fixed assets", 6, 14, "FGHI"), ("Contract", 12, 14, "BCDEF")]
+    tables = [("KPIs", 5, 7, "GHIJ"), ("Data", 5, 50, "FGHI"), ("Fixed assets", 6, 14, "FGHI"), ("Contract", 12, 14, "BCDEF"),
+              ("Due diligence", 51, 53, "BC")]
     for sheet, r1, r2, cols in tables:
         ws, diff = wbf[sheet], []
         for col in cols:
@@ -110,7 +130,7 @@ def check_formulas(wbf):
                     diff.append(f"{col}{r}")
         rec(not diff, f"{sheet}: columns {cols}, rows {r1}–{r2} all use the same formula" + (f" — differ at {diff}" if diff else ""))
     # hotel columns in P&L and Returns: B, C, D must be the same formula moved across
-    for sheet, r1, r2 in (("P&L", 4, 21), ("Returns", 8, 19)):
+    for sheet, r1, r2 in (("P&L", 4, 21), ("Returns", 8, 19), ("Due diligence", 13, 19)):
         ws, diff = wbf[sheet], []
         for r in range(r1, r2 + 1):
             b = ws[f"B{r}"].value
@@ -174,6 +194,40 @@ def compare_results(wbv, res, tag=""):
     for i, h in enumerate(model.HOTELS):
         for col, key in ((4, "Base fee"), (5, "Incentive fee"), (6, "Fee per contract")):
             rec(close(ct.cell(12 + i, col).value, c["fee_parts"][h][key]), f"{tag}Contract {h} {key}: excel {ct.cell(12 + i, col).value}")
+    for j, h in enumerate(model.HOTELS):
+        rec(close(ck.cell(17, 2 + j).value, c["7"][h]), f"{tag}check 7 reported EBITDA here − P&L {h}: {ck.cell(17, 2 + j).value}")
+    rec(close(ck["E18"].value, c["8"]), f"{tag}check 8 hotels' adjusted EBITDA added up − (P&L EBITDA + 4c + inputs): {ck['E18'].value}")
+    # Step 4: Due diligence
+    dd, d = wbv["Due diligence"], res["dd"]
+    qrows = {"reported": "Reported EBITDA (P&L, Step 2)", "a": "(a) wrong: fee overcharge (Checks 4c)",
+             "b": "(b) one-off: storm repair", "c": "(c) missing: owner costs", "total": "Total adjustments",
+             "adjusted": "Adjusted EBITDA", "pct": "Adjustments as % of reported EBITDA"}
+    for key, label in qrows.items():
+        r = find_row(dd, label, end=25)
+        for j, h in enumerate(model.HOTELS + ["Group"]):
+            xl, py = dd.cell(r, 2 + j).value, d["qoe"][h][key]
+            rec(close(xl, py), f"{tag}Due diligence {label} {h}: excel {xl} python {py:.4f}")
+    singles = [("Cash", 5, d["cash_total"]), ("Net debt = loan − cash", 5, d["net_debt"]),
+               ("Accrued 2025 bonuses, paid Feb 2026 (debt-like)", 5, d["bonuses_total"]),
+               ("Adjusted net debt = net debt + debt-like items", 5, d["adj_net_debt"]),
+               ("EBITDA yield = 1 ÷ multiple (not an IRR, not ROCE)", 2, d["yield"])]
+    for label, col, py in singles:
+        xl = dd.cell(find_row(dd, label), col).value
+        rec(close(xl, py), f"{tag}Due diligence {label}: excel {xl} python {py:.4f}")
+    for label, key in (("EBITDA", "ebitda"), ("× multiple", "mult"), ("Enterprise value", "ev"),
+                       ("− net debt", "debt"), ("Price for the shares", "price")):
+        r = find_row(dd, label, start=36)
+        for col, view in ((2, "reported_view"), (3, "after_dd")):
+            xl, py = dd.cell(r, col).value, d[view][key]
+            rec(close(xl, py), f"{tag}Due diligence bridge {label} ({view}): excel {xl} python {py:.4f}")
+    for label, key in (("Due diligence takes off the price", "gap"), ("   of which: lower EBITDA × multiple", "gap_ebitda"),
+                       ("   of which: debt-like items", "gap_debt")):
+        xl = dd.cell(find_row(dd, label), 3).value
+        rec(close(xl, d[key]), f"{tag}Due diligence {label.strip()}: excel {xl} python {d[key]:.4f}")
+    r0 = find_row(dd, "Item", start=48)
+    for k, key in enumerate(("a", "b", "c", "bonuses")):
+        xl = dd.cell(r0 + 1 + k, 3).value
+        rec(close(xl, d["effect"][key]), f"{tag}Due diligence effect on the price ({key}): excel {xl} python {d['effect'][key]:.4f}")
     return len(log) - n0
 
 
@@ -183,6 +237,8 @@ CHANGES = [  # (sheet, cell, new value) and the same change for Python: (table, 
     (("Contract", "B5", 0.04), ("contract", {"term": "base_fee_pct_of_revenue"}, "value", 0.04)),
     (("Fixed assets", "D7", 50), ("assets", {"hotel": "City", "asset": "Building"}, "useful_life_years", 50)),
     (("Returns", "D5", 240000.0), ("balances", {"hotel": "Island"}, "receivables_eur", 240000)),
+    (("Due diligence", "B31", 12.0), ("multiple", {"item": "chosen"}, "value", 12)),
+    (("Due diligence", "D6", 100000.0), ("dd_adjustments", {"hotel": "Resort", "kind": "one-off"}, "amount_eur", 100000)),
 ]
 
 
@@ -202,7 +258,8 @@ def change_test(inp):
                    capture_output=True, timeout=180)
     wbv = load_workbook(os.path.join(out, "changed.xlsx"), data_only=True)
     res = model.run_all(model.with_changes(inp, [c for _, c in CHANGES]))
-    log.append("      changed: Resort occupancy 80%→70%; base fee 3%→4%; City building life 40→50 years; Island receivables 120k→240k")
+    log.append("      changed: Resort occupancy 80%→70%; base fee 3%→4%; City building life 40→50 years; Island receivables 120k→240k; "
+               "multiple 10x→12x; storm add-back 150k→100k")
     n = compare_results(wbv, res, tag="[changed] ")
     log.append(f"      {n} results compared after the change")
     shutil.rmtree(tmp, ignore_errors=True)

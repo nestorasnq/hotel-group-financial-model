@@ -1,0 +1,5 @@
+hotel,account,kind,amount_eur,note
+Resort,6300,one-off,150000,"made up: storm damage to the beach and pool area, repaired in Dec 2025 (contractor invoices and a management note); added back because it will not repeat"
+City,holding company,missing,-40000,"made up: insurance and property tax paid by the group's holding company, never in the hotels' ledger; deducted because USALI puts them before EBITDA"
+Resort,holding company,missing,-200000,"made up: insurance and property tax paid by the group's holding company, never in the hotels' ledger; deducted because USALI puts them before EBITDA"
+Island,holding company,missing,-50000,"made up: insurance and property tax paid by the group's holding company, never in the hotels' ledger; deducted because USALI puts them before EBITDA"

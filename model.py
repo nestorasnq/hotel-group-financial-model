@@ -3,7 +3,8 @@
 check_excel.py compares every Excel result with these functions, so a wrong
 formula in Excel (or a wrong line here) shows up as a mismatch.
 Step 1: hotel KPIs. Step 2: the hotel P&L and its checks.
-Step 3: fixed assets, the depreciation journal entry, working capital and ROCE."""
+Step 3: fixed assets, the depreciation journal entry, working capital and ROCE.
+Step 4: due diligence: adjusted EBITDA, net debt and debt-like items, the multiple and the price bridge."""
 import csv
 import copy
 
@@ -26,6 +27,9 @@ def load_inputs(folder="data"):
         "contract": read_csv(f"{folder}/management_agreement.csv"),
         "assets": read_csv(f"{folder}/fixed_assets.csv"),
         "balances": read_csv(f"{folder}/balances_2025.csv"),
+        "dd_adjustments": read_csv(f"{folder}/dd_adjustments.csv"),
+        "net_debt": read_csv(f"{folder}/net_debt_2025.csv"),
+        "multiple": read_csv(f"{folder}/multiple.csv"),
         "year_end": 2025,
     }
 
@@ -146,6 +150,51 @@ def step3_returns(inp, pnl, by_hotel):
     return out
 
 
+# ---------------------------------------------------------------- Step 4
+def step4_due_diligence(inp, pnl, checks):
+    """Reported -> adjusted EBITDA, net debt, the multiple and the price for the shares."""
+    adj = {key: {h: 0.0 for h in HOTELS} for key in ("b", "c")}
+    kind_key = {"one-off": "b", "missing": "c"}
+    for a in inp["dd_adjustments"]:
+        adj[kind_key[a["kind"]]][a["hotel"]] += float(a["amount_eur"])
+    q = {}
+    for h in HOTELS:
+        reported = pnl[h]["EBITDA"]
+        a = checks["4c"][h]                       # (a) wrong: invoiced - contract
+        total = a + adj["b"][h] + adj["c"][h]
+        q[h] = {"reported": reported, "a": a, "b": adj["b"][h], "c": adj["c"][h], "total": total,
+                "adjusted": reported + total, "pct": total / reported if reported else 0.0}
+    g = {k: sum(q[h][k] for h in HOTELS) for k in ("reported", "a", "b", "c", "total", "adjusted")}
+    g["pct"] = g["total"] / g["reported"] if g["reported"] else 0.0
+    q["Group"] = g
+
+    nd = {(x["item"], x["hotel"]): float(x["amount_eur"]) for x in inp["net_debt"]}
+    loan = nd[("bank_loan", "Group")]
+    cash = {h: nd[("cash", h)] for h in HOTELS}
+    bonuses = {h: nd[("accrued_bonuses", h)] for h in HOTELS}
+    net_debt = loan - sum(cash.values())
+    adj_net_debt = net_debt + sum(bonuses.values())
+
+    m = float([x for x in inp["multiple"] if x["item"] == "chosen"][0]["value"])
+    refs = [float(x["value"]) for x in inp["multiple"] if x["item"] == "reference"]
+    rep = {"ebitda": g["reported"], "mult": m, "ev": g["reported"] * m, "debt": net_debt}
+    rep["price"] = rep["ev"] - rep["debt"]
+    after = {"ebitda": g["adjusted"], "mult": m, "ev": g["adjusted"] * m, "debt": adj_net_debt}
+    after["price"] = after["ev"] - after["debt"]
+    return {
+        "qoe": q, "loan": loan, "cash": cash, "cash_total": sum(cash.values()), "net_debt": net_debt,
+        "bonuses": bonuses, "bonuses_total": sum(bonuses.values()), "adj_net_debt": adj_net_debt,
+        "multiple": m, "references": refs, "yield": 1 / m if m else 0.0,
+        "reported_view": rep, "after_dd": after,
+        "gap": rep["price"] - after["price"], "gap_ebitda": (g["reported"] - g["adjusted"]) * m,
+        "gap_debt": adj_net_debt - net_debt,
+        "effect": {"a": g["a"] * m, "b": g["b"] * m, "c": g["c"] * m, "bonuses": -sum(bonuses.values())},
+        "check7": {h: q[h]["reported"] - pnl[h]["EBITDA"] for h in HOTELS},
+        "check8": g["adjusted"] - (pnl["Group"]["EBITDA"] + sum(checks["4c"].values())
+                                   + sum(float(a["amount_eur"]) for a in inp["dd_adjustments"])),
+    }
+
+
 def run_all(inp):
     """Everything the workbook calculates, from the inputs alone."""
     kpis = step1_kpis(inp)
@@ -154,8 +203,10 @@ def run_all(inp):
     returns = step3_returns(inp, pnl, by_hotel)
     checks["5"] = {h: by_hotel[h]["Depreciation 2025"] - pnl[h]["Depreciation"] for h in HOTELS}
     checks["6"] = je["debits"] - je["credits"]
+    dd = step4_due_diligence(inp, pnl, checks)
+    checks["7"], checks["8"] = dd["check7"], dd["check8"]
     return {"kpis": kpis, "pnl": pnl, "checks": checks, "register": register, "by_hotel": by_hotel,
-            "je": je, "returns": returns}
+            "je": je, "returns": returns, "dd": dd}
 
 
 def with_changes(inp, changes):
@@ -173,3 +224,6 @@ if __name__ == "__main__":
     g, r = res["pnl"]["Group"], res["returns"]["Group"]
     print(f"Group 2025: rooms revenue €{res['kpis']['Group']['Rooms revenue']:,.0f}; GOP €{g['GOP (gross operating profit)']:,.0f} "
           f"({g['GOP margin']:.1%}); EBITDA €{g['EBITDA']:,.0f}; EBIT €{g['EBIT']:,.0f}; ROCE {r['ROCE']:.2%}")
+    d = res["dd"]
+    print(f"Due diligence: adjusted EBITDA €{d['qoe']['Group']['adjusted']:,.0f}; adjusted net debt €{d['adj_net_debt']:,.0f}; "
+          f"at {d['multiple']:g}x: enterprise value €{d['after_dd']['ev']:,.0f}, price for the shares €{d['after_dd']['price']:,.0f}")

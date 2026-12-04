@@ -2,7 +2,8 @@
 Every result in the workbook is an Excel formula; the inputs are typed in blue,
 links to another sheet in green.
 Step 1: KPIs. Step 2: Data, Mapping, Contract, P&L, Checks.
-Step 3: Fixed assets (register, net book value, journal entry), Returns (working capital, days, ROCE)."""
+Step 3: Fixed assets (register, net book value, journal entry), Returns (working capital, days, ROCE).
+Step 4: Due diligence (adjusted EBITDA, net debt and debt-like items, the multiple, the price bridge)."""
 import csv
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -270,7 +271,7 @@ def build_pnl(ws, d_first, d_last):
     return rows
 
 
-def build_checks(ws, d_first, d_last, prow, fa):
+def build_checks(ws, d_first, d_last, prow, fa, dd):
     ws["A1"] = "Step 2 · Checks before anyone sees the numbers"
     ws["A1"].font = TITLE
     ws["A2"] = "OK = passes. FLAG = needs action (a problem found and handled, or money to claim back)."
@@ -339,9 +340,25 @@ def build_checks(ws, d_first, d_last, prow, fa):
     ws.cell(16, 5, "=SUM(B16:D16)").number_format = EUR
     for r in (5, 6, 7, 10, 13, 14, 15):
         ws.cell(r, 6).font = BOLD
-    ws["A18"] = ("Both problems flagged here were planted on purpose in the made-up data, to show that the checks work: "
+    # 7. reported EBITDA on the Due diligence sheet = P&L EBITDA
+    ws.cell(17, 1, "7. Reported EBITDA: Due diligence − P&L (€)")
+    for j, L in enumerate("BCD"):
+        c = ws.cell(17, 2 + j, f"=ROUND({DD}!{L}{dd['reported']}-{P(L,'EBITDA')},2)")
+        c.number_format = EUR
+        c.font = GREEN
+    ws.cell(17, 5, "=SUMPRODUCT(ABS(B17:D17))").number_format = EUR
+    ws.cell(17, 6, '=IF(E17<0.5,"OK","FLAG")')
+    # 8. adjusted EBITDA = reported (P&L) + adjustments taken from their sources (fee check 4c + the input rows)
+    ws.cell(18, 1, "8. Adjusted EBITDA added up over the hotels − (P&L EBITDA + 4c + input adjustments) (€)")
+    c = ws.cell(18, 5, f"=ROUND(SUM({DD}!B{dd['adjusted']}:D{dd['adjusted']})-({P('E','EBITDA')}+E13+SUM({DD}!D{dd['in_first']}:D{dd['in_last']})),2)")
+    c.number_format = EUR
+    c.font = GREEN
+    ws.cell(18, 6, '=IF(ABS(E18)<0.5,"OK","FLAG")')
+    for r in (17, 18):
+        ws.cell(r, 6).font = BOLD
+    ws["A20"] = ("Both problems flagged here were planted on purpose in the made-up data, to show that the checks work: "
                  "export line 40 repeats line 37 (Island electricity), and the City's operator invoiced the base fee at 4% instead of 3%.")
-    ws["A15"].font = NOTE
+    ws["A20"].font = NOTE
     for col, w in {"A": 46, "B": 13, "C": 13, "D": 13, "E": 15, "F": 9}.items():
         ws.column_dimensions[col].width = w
 
@@ -474,6 +491,189 @@ def build_returns(ws, balances, prow, fa):
         ws.column_dimensions[col].width = w
 
 
+# ---------------------------------------------------------------- Step 4
+DD = "'Due diligence'"
+X = '0.0#"x"'
+
+
+def build_due_diligence(ws, adjustments, net_debt, multiple, prow):
+    ws["A1"] = "Step 4 · Due diligence, the buyer's seat: adjusted EBITDA, net debt and the price (2025, made up)"
+    ws["A1"].font = TITLE
+    ws["A2"] = ("Blue = inputs from data/dd_adjustments.csv, data/net_debt_2025.csv and data/multiple.csv (all made up except the "
+                "reference multiples, which name their sources). Green = links to P&L and Checks. A buyer pays only for earnings that repeat.")
+    ws["A2"].font = NOTE
+    P = lambda col, label: f"'P&L'!{col}{prow[label]}"
+    rows = {}
+
+    # adjustment inputs
+    ws["A4"] = "Adjustment inputs: (b) one-off and (c) missing. (a) wrong is the fee check, linked below"
+    ws["A4"].font = BOLD
+    head_row(ws, 5, ["Hotel", "Account", "Kind", "Amount (€)", "Note"])
+    first = 6
+    for i, a in enumerate(adjustments):
+        r = first + i
+        for col, val in ((1, a["hotel"]), (2, a["account"]), (3, a["kind"]), (4, float(a["amount_eur"])), (5, a["note"])):
+            ws.cell(r, col, val).font = BLUE
+        ws.cell(r, 4).number_format = EUR
+        ws.cell(r, 5).font = Font(name="Arial", size=9, italic=True, color="0000FF")
+    last = first + len(adjustments) - 1
+    rows["in_first"], rows["in_last"] = first, last
+    rng = lambda col: f"${col}${first}:${col}${last}"
+
+    # quality of earnings
+    q = last + 2
+    ws.cell(q, 1, "Quality of earnings: reported → adjusted EBITDA (€)").font = BOLD
+    head_row(ws, q + 1, ["Line"] + HOTELS + ["Group"])
+    lines = [("reported", "Reported EBITDA (P&L, Step 2)"), ("a", "(a) wrong: fee overcharge (Checks 4c)"),
+             ("b", "(b) one-off: storm repair"), ("c", "(c) missing: owner costs"), ("total", "Total adjustments"),
+             ("adjusted", "Adjusted EBITDA"), ("pct", "Adjustments as % of reported EBITDA")]
+    for k, (key, label) in enumerate(lines):
+        r = q + 2 + k
+        rows[key] = r
+        ws.cell(r, 1, label)
+    hr = q + 1  # header row holds the hotel names used by SUMIFS
+    for j, L in enumerate("BCDE"):
+        col = 2 + j
+        if j < 3:
+            cells = {
+                "reported": (f"={P(L, 'EBITDA')}", GREEN),
+                "a": (f"=Checks!{L}13", GREEN),
+                "b": (f'=SUMIFS({rng("D")},{rng("A")},{L}${hr},{rng("C")},"one-off")', BLACK),
+                "c": (f'=SUMIFS({rng("D")},{rng("A")},{L}${hr},{rng("C")},"missing")', BLACK),
+            }
+        else:
+            cells = {key: (f"=SUM(B{rows[key]}:D{rows[key]})", BLACK) for key in ("reported", "a", "b", "c")}
+        cells["total"] = (f"=SUM({L}{rows['a']}:{L}{rows['c']})", BLACK)
+        cells["adjusted"] = (f"={L}{rows['reported']}+{L}{rows['total']}", BLACK)
+        cells["pct"] = (f"=IF({L}{rows['reported']}=0,0,{L}{rows['total']}/{L}{rows['reported']})", BLACK)
+        for key, (f, font) in cells.items():
+            c = ws.cell(rows[key], col, f)
+            c.font = font
+            c.number_format = PCT if key == "pct" else EUR
+    for col in range(1, 6):
+        ws.cell(rows["adjusted"], col).font = BOLD
+        ws.cell(rows["adjusted"], col).border = TOP
+    ws.cell(rows["pct"], 1).font = NOTE
+
+    # net debt
+    n = rows["pct"] + 2
+    ws.cell(n, 1, "Net debt and debt-like items, 31 Dec 2025 (€)").font = BOLD
+    head_row(ws, n + 1, ["Item"] + HOTELS + ["Group", "Note"])
+    nd = {(x["item"], x["hotel"]): x for x in net_debt}
+    rows["loan"], rows["cash"], rows["net_debt"], rows["bonuses"], rows["adj_net_debt"] = n + 2, n + 3, n + 4, n + 5, n + 6
+    ws.cell(rows["loan"], 1, "Bank loan (the group's)")
+    c = ws.cell(rows["loan"], 5, float(nd[("bank_loan", "Group")]["amount_eur"]))
+    c.font = BLUE
+    ws.cell(rows["loan"], 6, "The same loan is used in steps 7 (DCF with a loan) and 10 (swap on half of it).").font = NOTE
+    ws.cell(rows["cash"], 1, "Cash")
+    ws.cell(rows["bonuses"], 1, "Accrued 2025 bonuses, paid Feb 2026 (debt-like)")
+    for j, h in enumerate(HOTELS):
+        ws.cell(rows["cash"], 2 + j, float(nd[("cash", h)]["amount_eur"])).font = BLUE
+        ws.cell(rows["bonuses"], 2 + j, float(nd[("accrued_bonuses", h)]["amount_eur"])).font = BLUE
+    ws.cell(rows["cash"], 5, f"=SUM(B{rows['cash']}:D{rows['cash']})")
+    ws.cell(rows["bonuses"], 5, f"=SUM(B{rows['bonuses']}:D{rows['bonuses']})")
+    ws.cell(rows["bonuses"], 6, "Already an expense in 2025 staff costs, so no EBITDA adjustment: only the unpaid cash counts.").font = NOTE
+    ws.cell(rows["net_debt"], 1, "Net debt = loan − cash")
+    ws.cell(rows["net_debt"], 5, f"=E{rows['loan']}-E{rows['cash']}")
+    ws.cell(rows["adj_net_debt"], 1, "Adjusted net debt = net debt + debt-like items")
+    ws.cell(rows["adj_net_debt"], 5, f"=E{rows['net_debt']}+E{rows['bonuses']}")
+    for r in range(rows["loan"], rows["adj_net_debt"] + 1):
+        for col in range(2, 6):
+            ws.cell(r, col).number_format = EUR
+    for r in (rows["net_debt"], rows["adj_net_debt"]):
+        for col in range(1, 6):
+            ws.cell(r, col).font = BOLD
+            ws.cell(r, col).border = TOP
+
+    # the multiple
+    m = rows["adj_net_debt"] + 2
+    ws.cell(m, 1, "The multiple: enterprise value ÷ EBITDA").font = BOLD
+    head_row(ws, m + 1, ["Item", "Value", "Source"])
+    chosen = [x for x in multiple if x["item"] == "chosen"][0]
+    refs = [x for x in multiple if x["item"] == "reference"]
+    rows["multiple"] = m + 2
+    ws.cell(rows["multiple"], 1, "Multiple used (made up)")
+    c = ws.cell(rows["multiple"], 2, float(chosen["value"]))
+    c.font = BLUE
+    c.number_format = X
+    c.fill = PatternFill("solid", start_color="FFFF00")
+    ws.cell(rows["multiple"], 3, chosen["source"]).font = NOTE
+    rows["ref_first"] = m + 3
+    for i, x in enumerate(refs):
+        r = m + 3 + i
+        ws.cell(r, 1, "Reference point")
+        c = ws.cell(r, 2, float(x["value"]))
+        c.font = BLUE
+        c.number_format = X
+        ws.cell(r, 3, x["source"]).font = NOTE
+    rows["ref_last"] = m + 2 + len(refs)
+    rows["yield"] = rows["ref_last"] + 1
+    ws.cell(rows["yield"], 1, "EBITDA yield = 1 ÷ multiple (not an IRR, not ROCE)")
+    c = ws.cell(rows["yield"], 2, f"=IF(B{rows['multiple']}=0,0,1/B{rows['multiple']})")
+    c.number_format = PCT
+
+    # the price bridge
+    b = rows["yield"] + 2
+    ws.cell(b, 1, "The price bridge (€)").font = BOLD
+    head_row(ws, b + 1, ["Line", "On the reported numbers", "After due diligence"])
+    M = f"$B${rows['multiple']}"
+    keys = ["ebitda", "mult", "ev", "debt", "price"]
+    labels = ["EBITDA", "× multiple", "Enterprise value", "− net debt", "Price for the shares"]
+    for k, (key, label) in enumerate(zip(keys, labels)):
+        rows[key] = b + 2 + k
+        ws.cell(rows[key], 1, label)
+    ws.cell(rows["ebitda"], 2, f"=E{rows['reported']}")
+    ws.cell(rows["ebitda"], 3, f"=E{rows['adjusted']}")
+    ws.cell(rows["debt"], 2, f"=E{rows['net_debt']}")
+    ws.cell(rows["debt"], 3, f"=E{rows['adj_net_debt']}")
+    for L in "BC":
+        col = 2 if L == "B" else 3
+        ws.cell(rows["mult"], col, f"={M}").number_format = X
+        ws.cell(rows["ev"], col, f"={L}{rows['ebitda']}*{L}{rows['mult']}")
+        ws.cell(rows["price"], col, f"={L}{rows['ev']}-{L}{rows['debt']}")
+        for key in ("ebitda", "ev", "debt", "price"):
+            ws.cell(rows[key], col).number_format = EUR
+    for col in range(1, 4):
+        ws.cell(rows["price"], col).font = BOLD
+        ws.cell(rows["price"], col).border = TOP
+    rows["gap"], rows["gap_ebitda"], rows["gap_debt"] = rows["price"] + 2, rows["price"] + 3, rows["price"] + 4
+    ws.cell(rows["gap"], 1, "Due diligence takes off the price")
+    ws.cell(rows["gap"], 3, f"=B{rows['price']}-C{rows['price']}")
+    ws.cell(rows["gap_ebitda"], 1, "   of which: lower EBITDA × multiple")
+    ws.cell(rows["gap_ebitda"], 3, f"=(B{rows['ebitda']}-C{rows['ebitda']})*{M}")
+    ws.cell(rows["gap_debt"], 1, "   of which: debt-like items")
+    ws.cell(rows["gap_debt"], 3, f"=C{rows['debt']}-B{rows['debt']}")
+    for key in ("gap", "gap_ebitda", "gap_debt"):
+        ws.cell(rows[key], 3).number_format = EUR
+    ws.cell(rows["gap"], 1).font = BOLD
+    ws.cell(rows["gap"], 3).font = BOLD
+
+    # each adjustment's effect on the price
+    e = rows["gap_debt"] + 2
+    ws.cell(e, 1, "Each item's effect on the price for the shares (€): EBITDA items × the multiple, debt euro for euro").font = BOLD
+    head_row(ws, e + 1, ["Item", "Group amount (€)", "Effect on the price (€)"])
+    rows["eff_first"] = e + 2
+    for k, key in enumerate(("a", "b", "c")):
+        r = e + 2 + k
+        rows[f"eff_{key}"] = r
+        ws.cell(r, 1, ws.cell(rows[key], 1).value)
+        ws.cell(r, 2, f"=E{rows[key]}").number_format = EUR
+        ws.cell(r, 3, f"=B{r}*{M}").number_format = EUR
+    rows["eff_last"] = e + 4
+    rows["eff_bonus"] = e + 5
+    ws.cell(rows["eff_bonus"], 1, "Debt-like: accrued bonuses")
+    ws.cell(rows["eff_bonus"], 2, f"=E{rows['bonuses']}").number_format = EUR
+    ws.cell(rows["eff_bonus"], 3, f"=-B{rows['eff_bonus']}").number_format = EUR
+
+    w = rows["eff_bonus"] + 2
+    ws.cell(w, 1, ("Not in the price: working capital against a normal level. The deal is assumed to close at a normal December level, "
+                   "so there is no working-capital adjustment (Lesson 4, step 6). Guests' advance deposits are not modelled.")).font = NOTE
+    for col, wd in {"A": 46, "B": 17, "C": 17, "D": 15, "E": 15, "F": 60}.items():
+        ws.column_dimensions[col].width = wd
+    ws.row_dimensions[5].height = 18
+    return rows
+
+
 def main():
     wb = Workbook()
     ws = wb.active
@@ -486,9 +686,11 @@ def main():
     build_fee_parts(wb["Contract"], prow)
     fa = build_fixed_assets(wb.create_sheet("Fixed assets"), read_csv("data/fixed_assets.csv"))
     build_returns(wb.create_sheet("Returns"), read_csv("data/balances_2025.csv"), prow, fa)
-    build_checks(wb.create_sheet("Checks"), d_first, d_last, prow, fa)
+    dd = build_due_diligence(wb.create_sheet("Due diligence"), read_csv("data/dd_adjustments.csv"),
+                             read_csv("data/net_debt_2025.csv"), read_csv("data/multiple.csv"), prow)
+    build_checks(wb.create_sheet("Checks"), d_first, d_last, prow, fa, dd)
     wb.save("output/hotel_group_model.xlsx")
-    print("Saved output/hotel_group_model.xlsx; fixed assets", fa)
+    print("Saved output/hotel_group_model.xlsx; fixed assets", fa, "; due diligence", dd)
 
 
 if __name__ == "__main__":

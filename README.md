@@ -1,17 +1,16 @@
-# Hotel Group Financial Model: FP&A and Hotel Asset Management (Excel + Python)
+# Hotel Group Financial Model: FP&A, Asset Management and M&A Due Diligence (Excel + Python)
 
-**In plain words:** a made-up group of three hotels in Greece. I turn its accounting export into a profit-and-loss statement (P&L) for each hotel, measure how each hotel performs, check the numbers for errors, and show how much each hotel earns on the money invested in it. A separate Python script re-checks every number in the Excel workbook.
+**In plain words:** a made-up group of three hotels in Greece. I turn its accounting export into a profit-and-loss statement (P&L) for each hotel, measure how each hotel performs, check the numbers for errors, and show how much each hotel earns on the money invested in it. Then I look at the group from a buyer's seat: what it really earns, what it really owes, and what that means for the price. A separate Python script re-checks every number in the Excel workbook.
 
-**Keywords:** FP&A · financial analysis · P&L · EBITDA · KPIs (occupancy, ADR, RevPAR) · working capital (DSO, DIO, DPO) · return on capital (ROCE) · depreciation · journal entry · data checks · Excel · Python
+**Keywords:** FP&A · financial analysis · P&L · EBITDA · KPIs (occupancy, ADR, RevPAR) · working capital (DSO, DIO, DPO) · return on capital (ROCE) · depreciation · journal entry · financial due diligence · quality of earnings (adjusted EBITDA) · net debt · enterprise value · data checks · Excel · Python
 
 - **The hotels and their numbers are made up.** The economic data used in later steps (growth, inflation, interest rates) is real, and each figure names its source.
-- **Status: version 0.1. Steps 1–3 of 10 are done.** Each new step adds one small piece to the workbook.
+- **Status: version 0.2. Steps 1–4 of 10 are done.** Each new step adds one small piece to the workbook.
 
 **Planned next, one step at a time:**
 
 | Step | What it adds |
 |---|---|
-| 4 | Due diligence: adjusted EBITDA (quality of earnings), net debt and working capital, and what they mean for the price of a hotel |
 | 5 | The 2026 budget and forecast, from real European Commission data |
 | 6 | A renovation: NPV and IRR |
 | 7 | Valuing a hotel: a five-year DCF, with and without a loan |
@@ -126,6 +125,46 @@ Each hotel has land, a building (40-year life) and furniture and equipment (10-y
 
 ---
 
+## Step 4 · Due diligence, the buyer's seat (sheet `Due diligence`)
+
+A buyer wants all three hotels. Before agreeing a price it asks three questions: what does the group really earn, what does it really owe, and is its working capital normal?
+
+**1. Quality of earnings: reported → adjusted EBITDA.** A buyer pays a multiple of EBITDA, so it pays many times over for any euro that won't repeat. Each adjustment is one of three kinds, and each needs evidence:
+
+| Kind | What (made up) | Where | € |
+|---|---|---|---|
+| (a) Wrong | the City's operator charged the base fee at 4%, not the contract's 3% (the Step 2 fee check) | City · 6800 Management fee | +32,000 |
+| (b) One-off | storm damage to the Resort's beach and pool area, repaired in December 2025 | Resort · 6300 Repairs and maintenance | +150,000 |
+| (c) Missing | insurance and property tax, paid by the holding company and never in the hotels' ledger. The hotel industry's standard P&L (USALI) puts them before EBITDA | City −40,000 · Resort −200,000 · Island −50,000 | −290,000 |
+
+| 2025 (€) | City | Resort | Island | Group |
+|---|---|---|---|---|
+| Reported EBITDA (Step 2) | 880,000 | 5,220,000 | 720,000 | 6,820,000 |
+| Adjustments | −8,000 | −50,000 | −50,000 | −108,000 |
+| **Adjusted EBITDA** | **872,000** | **5,170,000** | **670,000** | **6,712,000** |
+
+**2. Net debt and one debt-like item (31 Dec 2025, made up).** Net debt = bank loan − cash = €30,000,000 − €3,500,000 = €26,500,000. The 2025 staff bonuses (€300,000) are paid in February 2026: the cash leaves after a buyer takes over but pays for 2025's work, so they count like debt. They are already in 2025 staff costs, so they are not taken off EBITDA again. **Adjusted net debt: €26,800,000.** The same €30,000,000 loan comes back in Step 7 (a DCF with a loan) and Step 10 (a swap on half of it).
+
+**3. The multiple (made up: 10×).** A multiple is enterprise value ÷ EBITDA. It comes from the market: listed companies (Damodaran, January 2026: US Hotel/Gaming 14.93×; Siblis Research, 30 September 2026: listed hotels, restaurants & leisure, median 10.7× in the US and 7.6× in Europe), past deals, or hotel yields (a 10% yield is 10×). None of these fits three small, private, seasonal hotels, so the model uses a round 10× inside that range, with each source listed beside it (`data/multiple.csv`). Step 7's DCF tests it.
+
+**4. The price bridge.**
+
+| € | On the reported numbers | After due diligence |
+|---|---|---|
+| EBITDA | 6,820,000 | 6,712,000 |
+| × multiple | 10 | 10 |
+| Enterprise value | 68,200,000 | 67,120,000 |
+| − net debt | 26,500,000 | 26,800,000 |
+| **Price for the shares** | **41,700,000** | **40,320,000** |
+
+**What it says:** due diligence takes €1,380,000 off the price: €108,000 less EBITDA × 10 = €1,080,000, plus €300,000 of bonuses. **€1 of recurring EBITDA moves the price by about €10; €1 of debt moves it by exactly €1.** That is why the €150,000 storm add-back is worth €1,500,000 to the seller, and why the buyer checks its evidence.
+
+**Working capital** is compared with a normal level for the same month, not with the yearly average: 31 December is the resorts' off-season, so year-end working capital (−€105,000, Step 3) is always low. The model assumes the deal closes at a normal December level, so there is no working-capital adjustment in the price.
+
+**Two new checks** (sheet `Checks`): 7. reported EBITDA on the `Due diligence` sheet = the P&L's EBITDA, for each hotel; 8. the hotels' adjusted EBITDA, added up = P&L EBITDA + the fee check + the adjustment inputs.
+
+---
+
 ## How every number is checked (`check_excel.py`)
 | Check | What it does |
 |---|---|
@@ -133,9 +172,9 @@ Each hotel has land, a building (40-year life) and furniture and equipment (10-y
 | 2. Formulas | every number that is not an input is a formula (no typed-in results), and every row or hotel column of a table uses the same formula as the first one |
 | 3. Results | every result in the workbook equals `model.py`, which does the same maths again in plain Python |
 | 4. The workbook's own checks | the `Checks` sheet shows exactly what `model.py` expects |
-| 5. Change test | a copy gets four inputs changed (Resort occupancy, base fee, a building's life, Island receivables); LibreOffice recalculates it, and Excel and Python must reach the same new numbers |
+| 5. Change test | a copy gets six inputs changed (Resort occupancy, base fee, a building's life, Island receivables, the multiple, the storm add-back); LibreOffice recalculates it, and Excel and Python must reach the same new numbers |
 
-**Result: 494 of 494 pass** (`output/check_log.txt`). As a test of the checker itself, a copy with a wrong RevPAR formula and one typed-in number was run through it; both were caught, including the typed number that happened to equal the right answer.
+**Result: 607 of 607 pass** (`output/check_log.txt`). As a test of the checker itself, copies with planted mistakes were run through it: a wrong RevPAR formula (Step 1), and a City adjusted-EBITDA formula that forgets the fee adjustment (Step 4), each together with a typed-in number equal to the right answer. Every mistake was caught.
 
 ## How to run
 ```
@@ -157,6 +196,9 @@ I designed the analysis and made the methodological decisions, and used AI assis
 | `data/management_agreement.csv` | the made-up fee terms, with sources for the typical ranges |
 | `data/fixed_assets.csv` | the made-up fixed-asset register (9 assets) |
 | `data/balances_2025.csv` | the made-up year-end receivables, stock and payables |
+| `data/dd_adjustments.csv` | the made-up due-diligence adjustments: (b) one-off and (c) missing, with notes |
+| `data/net_debt_2025.csv` | the made-up bank loan, cash and accrued bonuses on 31 Dec 2025 |
+| `data/multiple.csv` | the multiple used (made up, 10×) and three published reference points, each with its source |
 | `build_excel.py` | builds the workbook; every result is an Excel formula, inputs in blue |
 | `model.py` | the same maths in plain Python |
 | `check_excel.py` | the five checks above |
@@ -167,8 +209,9 @@ I designed the analysis and made the methodological decisions, and used AI assis
 - The hotels are made up; their round numbers sit in a realistic range for Greece.
 - One year only.
 - The export holds yearly totals per account, not individual postings.
-- The P&L stops at EBIT. Real hotel reports also deduct owner costs such as insurance and property tax before EBITDA; this model leaves them out.
+- The Step 2 P&L stops at EBIT and leaves out owner costs (insurance and property tax), which real hotel reports deduct before EBITDA. Step 4 deducts them as a due-diligence adjustment; the P&L itself is unchanged.
 - The incentive fee is calculated on GOP. Many real contracts use GOP after the base fee (adjusted GOP).
 - The fee terms are made up but sit in the typical range reported by HVS: base fees of 2–4% of total revenue (3% most common) and an incentive fee of about 10% of GOP.
 - Working capital uses year-end balances. 31 December is the off-season for the resorts, so the days can look very different from August. Guests' advance deposits are not modelled.
 - Net book value and ROCE use book values: land stays at what was paid for it.
+- **Step 4:** the adjustments, balances and the 10× multiple are made up. A real quality-of-earnings review usually covers two or three years; with one year, the storm add-back rests on its evidence alone. No tax, no deal costs, and no working-capital adjustment in the price (the deal is assumed to close at a normal December level). Guests' advance deposits, which advisers treat as debt, as working capital or in between, are left out.
