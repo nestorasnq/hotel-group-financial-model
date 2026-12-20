@@ -1,17 +1,16 @@
 # Hotel Group Financial Model: FP&A, Asset Management and M&A Due Diligence (Excel + Python)
 
-**In plain words:** a made-up group of three hotels in Greece. I turn its accounting export into a profit-and-loss statement (P&L) for each hotel, measure how each hotel performs, check the numbers for errors, and show how much each hotel earns on the money invested in it. Then I look at the group from a buyer's seat: what it really earns, what it really owes, and what that means for the price. A separate Python script re-checks every number in the Excel workbook.
+**In plain words:** a made-up group of three hotels in Greece. I turn its accounting export into a profit-and-loss statement (P&L) for each hotel, measure how each hotel performs, check the numbers for errors, and show how much each hotel earns on the money invested in it. Then I look at the group from a buyer's seat: what it really earns, what it really owes, and what that means for the price. Then I plan next year from real economic data, as a budget and a forecast, and explain the gap between them. A separate Python script re-checks every number in the Excel workbook.
 
-**Keywords:** FP&A · financial analysis · P&L · EBITDA · KPIs (occupancy, ADR, RevPAR) · working capital (DSO, DIO, DPO) · return on capital (ROCE) · depreciation · journal entry · financial due diligence · quality of earnings (adjusted EBITDA) · net debt · enterprise value · data checks · Excel · Python
+**Keywords:** FP&A · financial analysis · P&L · EBITDA · KPIs (occupancy, ADR, RevPAR) · working capital (DSO, DIO, DPO) · return on capital (ROCE) · depreciation · journal entry · financial due diligence · quality of earnings (adjusted EBITDA) · net debt · enterprise value · budgeting and forecasting · variance analysis · data checks · Excel · Python
 
 - **The hotels and their numbers are made up.** The economic data used in later steps (growth, inflation, interest rates) is real, and each figure names its source.
-- **Status: version 0.2. Steps 1–4 of 10 are done.** Each new step adds one small piece to the workbook.
+- **Status: version 0.3. Steps 1–5 of 10 are done.** Each new step adds one small piece to the workbook.
 
 **Planned next, one step at a time:**
 
 | Step | What it adds |
 |---|---|
-| 5 | The 2026 budget and forecast, from real European Commission data |
 | 6 | A renovation: NPV and IRR |
 | 7 | Valuing a hotel: a five-year DCF, with and without a loan |
 | 8 | Buying one hotel and selling another |
@@ -163,6 +162,32 @@ A buyer wants all three hotels. Before agreeing a price it asks three questions:
 
 **Two new checks** (sheet `Checks`): 7. reported EBITDA on the `Due diligence` sheet = the P&L's EBITDA, for each hotel; 8. the hotels' adjusted EBITDA, added up = P&L EBITDA + the fee check + the adjustment inputs.
 
+## Step 5 · Budget and forecast 2026 (sheet `Budget`)
+
+The group plans 2026 twice: a **budget** in December 2025, with the economic data known then, and a **forecast** (latest estimate) in November 2026, with newer data. The budget stays fixed once approved; the forecast is updated as news arrives; both will be judged against the actuals when 2026 closes.
+
+**The economic data** (real, for Greece; `data/economic_assumptions.csv`):
+
+| Driver | Moves | Budget (Dec 2025) | Forecast (Nov 2026) | Source |
+|---|---|---|---|---|
+| Price | ADR and the fixed costs | 2.3% | 4.1% | European Commission, HICP inflation 2026 (Autumn 2025 and Autumn 2026 forecasts) |
+| Volume | occupancy | +4.0% | +8.3% | Bank of Greece, arrivals of non-resident travellers, January–September vs a year before |
+
+**The rules, one per idea:** occupancy × (1 + volume); ADR × (1 + price); rooms revenue = rooms × days open × occupancy × ADR, as in Step 1; F&B and other revenue keep their 2025 ratio to rooms revenue; costs that come with guests (F&B cost; sales and marketing, mostly commissions) keep their 2025 share of revenue; the other costs (staff, utilities, repairs, other) grow with inflation; the management fee follows the contract (3% of revenue + 10% of GOP).
+
+| Group (€) | 2025 actual | Budget 2026 | Forecast 2026 |
+|---|---|---|---|
+| Total revenue | 21,200,000 | 22,555,104 (+6.4%) | 23,900,944 |
+| EBITDA | 6,820,000 | 7,635,426 (+12.0%) | 8,454,379 |
+
+EBITDA grows about twice as fast as revenue because most costs are fixed and grow only with inflation, while revenue grows with price and volume (operating leverage). A small part is the City's fee correction (€32,000): the budget follows the contract.
+
+**The variance, forecast − budget: +€818,953 of EBITDA.** Rooms revenue +€1,000,175 = **volume effect +€693,047** (more guests, at the budget ADR) + **price effect +€307,128** (the higher ADR, on the forecast's guests). Then F&B and other revenue +€345,665, operating costs −€391,031 and the management fee −€135,856. About two-thirds of the extra rooms revenue came from more guests, one-third from higher prices.
+
+**Read with care:** the Bank of Greece says spending per trip rose only about 1.5% in January–September 2026, while the ADR rule adds 4.1%; and 2026's inflation came from energy, so the hotels' utility bills likely grew by more than 4.1%. A real FP&A team would check both against the hotels' own bookings and energy bills.
+
+**A new check** (sheet `Checks`): 9. volume effect + price effect = rooms revenue variance, for each hotel. **A new test** in `check_excel.py`: with the budget's price and volume set to 0%, budget EBITDA must equal 2025 EBITDA with the contract's fee (`Checks` 4d; the City €912,000).
+
 ---
 
 ## How every number is checked (`check_excel.py`)
@@ -172,9 +197,10 @@ A buyer wants all three hotels. Before agreeing a price it asks three questions:
 | 2. Formulas | every number that is not an input is a formula (no typed-in results), and every row or hotel column of a table uses the same formula as the first one |
 | 3. Results | every result in the workbook equals `model.py`, which does the same maths again in plain Python |
 | 4. The workbook's own checks | the `Checks` sheet shows exactly what `model.py` expects |
-| 5. Change test | a copy gets six inputs changed (Resort occupancy, base fee, a building's life, Island receivables, the multiple, the storm add-back); LibreOffice recalculates it, and Excel and Python must reach the same new numbers |
+| 5. Change test | a copy gets seven inputs changed (Resort occupancy, base fee, a building's life, Island receivables, the multiple, the storm add-back, the forecast's price); LibreOffice recalculates it, and Excel and Python must reach the same new numbers |
+| 5b. Zero-growth test | with the budget's price and volume at 0%, budget EBITDA must equal 2025 EBITDA with the contract's fee (`Checks` 4d) |
 
-**Result: 607 of 607 pass** (`output/check_log.txt`). As a test of the checker itself, copies with planted mistakes were run through it: a wrong RevPAR formula (Step 1), and a City adjusted-EBITDA formula that forgets the fee adjustment (Step 4), each together with a typed-in number equal to the right answer. Every mistake was caught.
+**Result: 1,211 of 1,211 pass** (`output/check_log.txt`). As a test of the checker itself, copies with planted mistakes were run through it: a wrong RevPAR formula (Step 1), a City adjusted-EBITDA formula that forgets the fee adjustment (Step 4), and a forecast cost that uses the budget's inflation (Step 5), each together with a typed-in number equal to the right answer. Every mistake was caught.
 
 ## How to run
 ```
@@ -199,6 +225,7 @@ I designed the analysis and made the methodological decisions, and used AI assis
 | `data/dd_adjustments.csv` | the made-up due-diligence adjustments: (b) one-off and (c) missing, with notes |
 | `data/net_debt_2025.csv` | the made-up bank loan, cash and accrued bonuses on 31 Dec 2025 |
 | `data/multiple.csv` | the multiple used (made up, 10×) and three published reference points, each with its source |
+| `data/economic_assumptions.csv` | the real economic data for the budget and the forecast (inflation, arrivals; GDP and travel receipts as context), each with its source and date |
 | `build_excel.py` | builds the workbook; every result is an Excel formula, inputs in blue |
 | `model.py` | the same maths in plain Python |
 | `check_excel.py` | the five checks above |
@@ -215,3 +242,4 @@ I designed the analysis and made the methodological decisions, and used AI assis
 - Working capital uses year-end balances. 31 December is the off-season for the resorts, so the days can look very different from August. Guests' advance deposits are not modelled.
 - Net book value and ROCE use book values: land stays at what was paid for it.
 - **Step 4:** the adjustments, balances and the 10× multiple are made up. A real quality-of-earnings review usually covers two or three years; with one year, the storm add-back rests on its evidence alone. No tax, no deal costs, and no working-capital adjustment in the price (the deal is assumed to close at a normal December level). Guests' advance deposits, which advisers treat as debt, as working capital or in between, are left out.
+- **Step 5:** one arrivals figure is used for all three hotels; staff costs are treated as fixed, though real hotels hire seasonal staff; the forecast restarts from 2025 instead of replacing the months already finished with actuals; ADR follows inflation and utilities follow average inflation, the two warnings above. Depreciation is unchanged (no new assets), so the plan stops at EBITDA.

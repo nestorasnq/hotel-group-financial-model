@@ -1,0 +1,8 @@
+item,hotel,amount_eur,note
+bank_loan,Group,30000000,"made up: the group's bank loan on 31 Dec 2025; the same loan is used in steps 7 and 10"
+cash,City,600000,made up: cash on 31 Dec 2025
+cash,Resort,2500000,made up: cash on 31 Dec 2025
+cash,Island,400000,made up: cash on 31 Dec 2025
+accrued_bonuses,City,50000,"made up: 2025 staff bonuses accrued at year end and paid in Feb 2026; already in 2025 staff costs"
+accrued_bonuses,Resort,200000,"made up: 2025 staff bonuses accrued at year end and paid in Feb 2026; already in 2025 staff costs"
+accrued_bonuses,Island,50000,"made up: 2025 staff bonuses accrued at year end and paid in Feb 2026; already in 2025 staff costs"

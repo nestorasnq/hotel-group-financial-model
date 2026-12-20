@@ -6,7 +6,9 @@
 3. Results  - every Excel result equals model.py, which does the same maths in Python.
 4. Checks   - the workbook's own checks (sheet Checks) show what model.py expects.
 5. Change   - change a few inputs in a copy, let LibreOffice recalculate it, and confirm
-              Excel and Python move to the same new numbers. Needs LibreOffice ("soffice").
+              Excel and Python move to the same new numbers. Then the zero-growth test: with the
+              budget's price and volume at 0%, budget EBITDA must equal 2025 EBITDA with the
+              contract's fee (Checks 4d). Needs LibreOffice ("soffice").
 
 Run after the workbook has been recalculated (open and save it in Excel, or LibreOffice):
     python check_excel.py
@@ -35,6 +37,14 @@ def close(a, b):
     if isinstance(b, str) or isinstance(a, str):
         return a == b
     return a is not None and abs(a - b) <= TOL
+
+
+def block_start(ws, title):
+    for r in range(1, ws.max_row + 1):
+        v = ws.cell(r, 1).value
+        if isinstance(v, str) and v.startswith(title):
+            return r
+    raise KeyError(f"{ws.title}: no block '{title}'")
 
 
 def find_row(ws, label, col=1, start=1, end=200):
@@ -101,6 +111,12 @@ def check_inputs(wbf, inp):
     want = [float(x["value"]) for x in inp["multiple"]]           # chosen first, then the references
     got = [dd.cell(r_m + i, 2).value for i in range(len(want))]
     rec(got == want, f"input Due diligence multiple and reference points = multiple.csv ({got})")
+    bw, bad = wbf["Budget"], 0
+    drivers = {"price": 6, "volume": 7, "gdp": 8, "receipts": 9}
+    for x in inp["assumptions"]:
+        col = 2 if x["case"] == "budget" else 3
+        bad += bw.cell(drivers[x["driver"]], col).value != float(x["value"])
+    rec(bad == 0, f"input Budget!B6:C9 = economic_assumptions.csv ({len(inp['assumptions'])} values, {bad} different)")
 
 
 # ---------------------------------------------------------------- 2. formulas
@@ -130,7 +146,7 @@ def check_formulas(wbf):
                     diff.append(f"{col}{r}")
         rec(not diff, f"{sheet}: columns {cols}, rows {r1}–{r2} all use the same formula" + (f" — differ at {diff}" if diff else ""))
     # hotel columns in P&L and Returns: B, C, D must be the same formula moved across
-    for sheet, r1, r2 in (("P&L", 4, 21), ("Returns", 8, 19), ("Due diligence", 13, 19)):
+    for sheet, r1, r2 in (("P&L", 4, 21), ("Returns", 8, 19), ("Due diligence", 13, 19), ("Budget", 33, 95)):
         ws, diff = wbf[sheet], []
         for r in range(r1, r2 + 1):
             b = ws[f"B{r}"].value
@@ -228,6 +244,17 @@ def compare_results(wbv, res, tag=""):
     for k, key in enumerate(("a", "b", "c", "bonuses")):
         xl = dd.cell(r0 + 1 + k, 3).value
         rec(close(xl, d["effect"][key]), f"{tag}Due diligence effect on the price ({key}): excel {xl} python {d['effect'][key]:.4f}")
+    # Step 5: Budget (four blocks with the same rows) and check 9
+    bw, bm = wbv["Budget"], res["budget"]
+    for key, title in (("2025", "2025 actual"), ("budget", "Budget 2026"), ("forecast", "Forecast 2026"), ("variance", "Variance")):
+        start = block_start(bw, title)
+        for label in bm[key]["City"]:
+            r = find_row(bw, label, start=start, end=start + 25)
+            for j, h in enumerate(model.HOTELS + ["Group"]):
+                xl, py = bw.cell(r, 2 + j).value, bm[key][h][label]
+                rec(close(xl, py), f"{tag}Budget {key} {label} {h}: excel {xl} python {py:.4f}")
+    for j, h in enumerate(model.HOTELS):
+        rec(close(ck.cell(19, 2 + j).value, c["9"][h]), f"{tag}check 9 volume + price − rooms revenue variance {h}: {ck.cell(19, 2 + j).value}")
     return len(log) - n0
 
 
@@ -239,30 +266,53 @@ CHANGES = [  # (sheet, cell, new value) and the same change for Python: (table, 
     (("Returns", "D5", 240000.0), ("balances", {"hotel": "Island"}, "receivables_eur", 240000)),
     (("Due diligence", "B31", 12.0), ("multiple", {"item": "chosen"}, "value", 12)),
     (("Due diligence", "D6", 100000.0), ("dd_adjustments", {"hotel": "Resort", "kind": "one-off"}, "amount_eur", 100000)),
+    (("Budget", "C6", 0.013), ("assumptions", {"case": "forecast", "driver": "price"}, "value", 0.013)),
 ]
 
 
-def change_test(inp):
+def recalc_copy(cells):
+    """A copy of the workbook with some cells changed, recalculated by LibreOffice (values only)."""
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if not soffice:
-        log.append("SKIP  change test: LibreOffice (soffice) not found")
-        return
+        return None
     tmp = tempfile.mkdtemp()
     src = os.path.join(tmp, "changed.xlsx")
     wb = load_workbook(XLSX)
-    for (sheet, cell, value), _ in CHANGES:
+    for sheet, cell, value in cells:
         wb[sheet][cell].value = value
     wb.save(src)
     out = os.path.join(tmp, "out")
     subprocess.run([soffice, "--headless", "--calc", "--convert-to", "xlsx", "--outdir", out, src],
                    capture_output=True, timeout=180)
     wbv = load_workbook(os.path.join(out, "changed.xlsx"), data_only=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return wbv
+
+
+def change_test(inp):
+    wbv = recalc_copy([c for c, _ in CHANGES])
+    if wbv is None:
+        log.append("SKIP  change test: LibreOffice (soffice) not found")
+        return
     res = model.run_all(model.with_changes(inp, [c for _, c in CHANGES]))
     log.append("      changed: Resort occupancy 80%→70%; base fee 3%→4%; City building life 40→50 years; Island receivables 120k→240k; "
-               "multiple 10x→12x; storm add-back 150k→100k")
+               "multiple 10x→12x; storm add-back 150k→100k; forecast price 4.1%→1.3% (Lesson 5's spending-per-trip case)")
     n = compare_results(wbv, res, tag="[changed] ")
     log.append(f"      {n} results compared after the change")
-    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def zero_growth_test():
+    """Budget at 0% price and 0% volume = 2025 EBITDA with the contract's fee (Checks 4d)."""
+    wbv = recalc_copy([("Budget", "B6", 0.0), ("Budget", "B7", 0.0)])
+    if wbv is None:
+        log.append("SKIP  zero-growth test: LibreOffice (soffice) not found")
+        return
+    bw, ck = wbv["Budget"], wbv["Checks"]
+    r = find_row(bw, "EBITDA", start=block_start(bw, "Budget 2026"), end=block_start(bw, "Forecast 2026"))
+    for j, h in enumerate(model.HOTELS):
+        xl, want = bw.cell(r, 2 + j).value, ck.cell(16, 2 + j).value
+        rec(close(xl, want), f"zero growth: budget EBITDA {h} {xl} = Checks 4d {want}")
+    rec(close(bw.cell(r, 5).value, ck["E16"].value), f"zero growth: budget EBITDA Group {bw.cell(r, 5).value} = Checks 4d {ck['E16'].value}")
 
 
 if __name__ == "__main__":
@@ -272,7 +322,8 @@ if __name__ == "__main__":
     sections = [("1. INPUTS", lambda: check_inputs(wbf, inp)),
                 ("2. FORMULAS", lambda: check_formulas(wbf)),
                 ("3–4. RESULTS AND THE WORKBOOK'S OWN CHECKS", lambda: compare_results(wbv, model.run_all(inp))),
-                ("5. CHANGE TEST", lambda: change_test(inp))]
+                ("5. CHANGE TEST", lambda: change_test(inp)),
+                ("5b. ZERO-GROWTH TEST (budget at 0% price and 0% volume)", zero_growth_test)]
     for title, fn in sections:
         log.append(f"\n{title}")
         fn()

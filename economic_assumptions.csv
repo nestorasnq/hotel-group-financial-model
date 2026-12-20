@@ -1,0 +1,8 @@
+case,driver,value,source,date
+budget,price,0.023,"European Commission, Autumn 2025 Economic Forecast, Greece: HICP inflation 2026",2025-11-17
+budget,volume,0.040,"Bank of Greece, balance of payments: arrivals of non-resident travellers, Jan-Sep 2025 vs Jan-Sep 2024",2025-11
+budget,gdp,0.022,"European Commission, Autumn 2025 Economic Forecast, Greece: real GDP growth 2026 (context, not used)",2025-11-17
+forecast,price,0.041,"European Commission, Autumn 2026 Economic Forecast, Greece: HICP inflation 2026",2026-11-17
+forecast,volume,0.083,"Bank of Greece, balance of payments: arrivals of non-resident travellers, Jan-Sep 2026 vs Jan-Sep 2025",2026-11-20
+forecast,gdp,0.018,"European Commission, Autumn 2026 Economic Forecast, Greece: real GDP growth 2026 (context, not used)",2026-11-17
+forecast,receipts,0.097,"Bank of Greece, balance of payments: travel receipts, Jan-Sep 2026 vs Jan-Sep 2025 (context, not used)",2026-11-20

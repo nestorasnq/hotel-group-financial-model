@@ -3,7 +3,8 @@ Every result in the workbook is an Excel formula; the inputs are typed in blue,
 links to another sheet in green.
 Step 1: KPIs. Step 2: Data, Mapping, Contract, P&L, Checks.
 Step 3: Fixed assets (register, net book value, journal entry), Returns (working capital, days, ROCE).
-Step 4: Due diligence (adjusted EBITDA, net debt and debt-like items, the multiple, the price bridge)."""
+Step 4: Due diligence (adjusted EBITDA, net debt and debt-like items, the multiple, the price bridge).
+Step 5: Budget (2026 budget and forecast from real economic data; the variance split into volume and price)."""
 import csv
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -271,7 +272,7 @@ def build_pnl(ws, d_first, d_last):
     return rows
 
 
-def build_checks(ws, d_first, d_last, prow, fa, dd):
+def build_checks(ws, d_first, d_last, prow, fa, dd, bud):
     ws["A1"] = "Step 2 · Checks before anyone sees the numbers"
     ws["A1"].font = TITLE
     ws["A2"] = "OK = passes. FLAG = needs action (a problem found and handled, or money to claim back)."
@@ -354,11 +355,21 @@ def build_checks(ws, d_first, d_last, prow, fa, dd):
     c.number_format = EUR
     c.font = GREEN
     ws.cell(18, 6, '=IF(ABS(E18)<0.5,"OK","FLAG")')
-    for r in (17, 18):
+    # 9. budget variance: volume effect + price effect = rooms revenue variance
+    v = bud["variance"]
+    ws.cell(19, 1, "9. Budget: volume + price effects − rooms revenue variance (€)")
+    for j, L in enumerate("BCD"):
+        c = ws.cell(19, 2 + j, f"=ROUND(Budget!{L}{v['Volume effect (rooms revenue)']}+Budget!{L}{v['Price effect (rooms revenue)']}"
+                               f"-Budget!{L}{v['Rooms revenue']},2)")
+        c.number_format = EUR
+        c.font = GREEN
+    ws.cell(19, 5, "=SUMPRODUCT(ABS(B19:D19))").number_format = EUR
+    ws.cell(19, 6, '=IF(E19<0.5,"OK","FLAG")')
+    for r in (17, 18, 19):
         ws.cell(r, 6).font = BOLD
-    ws["A20"] = ("Both problems flagged here were planted on purpose in the made-up data, to show that the checks work: "
+    ws["A21"] = ("Both problems flagged here were planted on purpose in the made-up data, to show that the checks work: "
                  "export line 40 repeats line 37 (Island electricity), and the City's operator invoiced the base fee at 4% instead of 3%.")
-    ws["A20"].font = NOTE
+    ws["A21"].font = NOTE
     for col, w in {"A": 46, "B": 13, "C": 13, "D": 13, "E": 15, "F": 9}.items():
         ws.column_dimensions[col].width = w
 
@@ -674,6 +685,190 @@ def build_due_diligence(ws, adjustments, net_debt, multiple, prow):
     return rows
 
 
+# ---------------------------------------------------------------- Step 5
+BUD = "Budget"
+PLAN_LINES = ["Available room-nights", "Occupancy", "ADR (€)", "Sold room-nights", "Rooms revenue",
+              "F&B and other revenue", "Total revenue", "Staff costs", "Food and beverage cost",
+              "Utilities and energy", "Sales and marketing", "Repairs and maintenance", "Other operating costs",
+              "Total operating costs", "GOP (gross operating profit)", "Management fee", "EBITDA"]
+VARIABLE = ["Food and beverage cost", "Sales and marketing"]          # come with guests: keep their 2025 share of revenue
+FIXED = ["Staff costs", "Utilities and energy", "Repairs and maintenance", "Other operating costs"]  # grow with price
+CHANGE_LINES = ["Total revenue: change vs 2025", "EBITDA: change vs 2025"]
+EFFECT_LINES = ["Volume effect (rooms revenue)", "Price effect (rooms revenue)"]
+LINE_FMT = {"Available room-nights": NUM, "Occupancy": PCT2, "ADR (€)": EUR2, "Sold room-nights": NUM}
+TOTAL_LINES = ("Total revenue", "Total operating costs", "GOP (gross operating profit)", "EBITDA")
+
+
+def build_budget(ws, assumptions, prow, kpi):
+    ws["A1"] = "Step 5 · Budget and forecast 2026: next year's P&L from real economic data (made-up hotels)"
+    ws["A1"].font = TITLE
+    ws["A2"] = ("Blue = inputs from data/economic_assumptions.csv. Green = links to KPIs, P&L and Contract. Black = formulas. "
+                "Four blocks with the same rows: 2025 actual, budget, forecast, variance. Column F says each formula in plain words.")
+    ws["A2"].font = NOTE
+    rows = {"assump": {}}
+
+    # assumptions
+    ws["A4"] = "Assumptions: real economic data for Greece (source and date in column F)"
+    ws["A4"].font = BOLD
+    head_row(ws, 5, ["Driver", "Budget 2026 (set Dec 2025)", "Forecast 2026 (Nov 2026)", "", "", "Source and date"])
+    a = {(x["case"], x["driver"]): x for x in assumptions}
+    drivers = [("price", "Price: ADR and fixed costs grow by HICP inflation 2026"),
+               ("volume", "Volume: occupancy grows by non-resident arrivals (Jan–Sep)"),
+               ("gdp", "Context, not used: real GDP growth 2026"),
+               ("receipts", "Context, not used: travel receipts (Jan–Sep)")]
+    for i, (key, label) in enumerate(drivers):
+        r = 6 + i
+        rows["assump"][key] = r
+        ws.cell(r, 1, label).font = NOTE if key in ("gdp", "receipts") else BLACK
+        notes = []
+        for col, case in ((2, "budget"), (3, "forecast")):
+            if (case, key) in a:
+                c = ws.cell(r, col, float(a[(case, key)]["value"]))
+                c.font = BLUE
+                c.number_format = PCT
+                if key in ("price", "volume"):
+                    c.fill = PatternFill("solid", start_color="FFFF00")
+                notes.append(f"{case.capitalize()}: {a[(case, key)]['source']} ({a[(case, key)]['date']})")
+            else:
+                ws.cell(r, col, "forecast only").font = NOTE
+        ws.cell(r, 6, " · ".join(notes)).font = NOTE
+    PRICE = {"budget": "$B$6", "forecast": "$C$6"}
+    VOL = {"budget": "$B$7", "forecast": "$C$7"}
+
+    def block(title, start, labels):
+        ws.cell(start, 1, title).font = BOLD
+        head_row(ws, start + 1, ["Line"] + HOTELS + ["Group", "Formula (in plain words)"])
+        rr = {}
+        for k, label in enumerate(labels):
+            rr[label] = start + 2 + k
+            ws.cell(rr[label], 1, label)
+        return rr
+
+    def style(r, label, kind=""):
+        for col in range(2, 6):
+            c = ws.cell(r, col)
+            c.number_format = PCT if kind == "change" else LINE_FMT.get(label, EUR)
+        if label in TOTAL_LINES or kind == "effect":
+            for col in range(1, 6):
+                ws.cell(r, col).font = Font(name="Arial", size=10, bold=True, color=ws.cell(r, col).font.color)
+                ws.cell(r, col).border = TOP
+
+    # 2025 actual: links only
+    a25 = block("2025 actual: links to KPIs (Step 1) and P&L (Step 2)", 11, PLAN_LINES)
+    rows["2025"] = a25
+    kcol = {"Available room-nights": "G", "Occupancy": "E", "ADR (€)": "F", "Sold room-nights": "H"}
+    pnl_label = {"Management fee": "Management fee (as invoiced)"}
+    for j, L in enumerate("BCDE"):
+        kr = kpi["first"] + j if j < 3 else kpi["group"]
+        for label in PLAN_LINES:
+            if label in kcol:
+                f = f"=KPIs!{kcol[label]}{kr}"
+            else:
+                f = f"='P&L'!{L}{prow[pnl_label.get(label, label)]}"
+            ws.cell(a25[label], 2 + j, f).font = GREEN
+    for label in PLAN_LINES:
+        ws.cell(a25[label], 6, "link to KPIs" if label in kcol else
+                ("link to P&L: as invoiced (the City at 4%)" if label == "Management fee" else "link to P&L")).font = NOTE
+        style(a25[label], label)
+
+    rule = {
+        "Available room-nights": "same as 2025: rooms × days open don't change",
+        "Occupancy": "2025 occupancy × (1 + volume); Group: sold ÷ available",
+        "ADR (€)": "2025 ADR × (1 + price); Group: rooms revenue ÷ sold",
+        "Sold room-nights": "available × occupancy",
+        "Rooms revenue": "sold room-nights × ADR",
+        "F&B and other revenue": "rooms revenue × 2025 ratio (F&B and other ÷ rooms revenue)",
+        "Total revenue": "rooms revenue + F&B and other revenue",
+        "Total operating costs": "sum of the six costs",
+        "GOP (gross operating profit)": "total revenue − total operating costs",
+        "Management fee": "per contract: base % × total revenue + incentive % × GOP",
+        "EBITDA": "GOP − management fee",
+        "Total revenue: change vs 2025": "this year ÷ 2025 − 1",
+        "EBITDA: change vs 2025": "this year ÷ 2025 − 1 (2025 still has the City's overcharge)",
+    }
+    for c_ in VARIABLE:
+        rule[c_] = "variable: total revenue × 2025 share (2025 cost ÷ 2025 total revenue)"
+    for c_ in FIXED:
+        rule[c_] = "fixed: 2025 × (1 + price)"
+
+    def plan_block(case, title, start):
+        rr = block(title, start, PLAN_LINES + CHANGE_LINES)
+        p, v = PRICE[case], VOL[case]
+        for j, L in enumerate("BCDE"):
+            g = j == 3
+            f = {}
+            f["Available room-nights"] = f"={L}{a25['Available room-nights']}"
+            f["Sold room-nights"] = f"={L}{rr['Available room-nights']}*{L}{rr['Occupancy']}"
+            if g:
+                f["Occupancy"] = f"=IF(E{rr['Available room-nights']}=0,0,E{rr['Sold room-nights']}/E{rr['Available room-nights']})"
+                f["ADR (€)"] = f"=IF(E{rr['Sold room-nights']}=0,0,E{rr['Rooms revenue']}/E{rr['Sold room-nights']})"
+                f["Available room-nights"] = f"=SUM(B{rr['Available room-nights']}:D{rr['Available room-nights']})"
+                f["Sold room-nights"] = f"=SUM(B{rr['Sold room-nights']}:D{rr['Sold room-nights']})"
+                for label in ["Rooms revenue", "F&B and other revenue", "Total revenue"] + FIXED + VARIABLE + [
+                        "Total operating costs", "GOP (gross operating profit)", "Management fee", "EBITDA"]:
+                    f[label] = f"=SUM(B{rr[label]}:D{rr[label]})"
+            else:
+                f["Occupancy"] = f"={L}{a25['Occupancy']}*(1+{v})"
+                f["ADR (€)"] = f"={L}{a25['ADR (€)']}*(1+{p})"
+                f["Rooms revenue"] = f"={L}{rr['Sold room-nights']}*{L}{rr['ADR (€)']}"
+                f["F&B and other revenue"] = (f"=IF({L}{a25['Rooms revenue']}=0,0,{L}{rr['Rooms revenue']}"
+                                              f"*{L}{a25['F&B and other revenue']}/{L}{a25['Rooms revenue']})")
+                f["Total revenue"] = f"={L}{rr['Rooms revenue']}+{L}{rr['F&B and other revenue']}"
+                for c_ in FIXED:
+                    f[c_] = f"={L}{a25[c_]}*(1+{p})"
+                for c_ in VARIABLE:
+                    f[c_] = f"=IF({L}{a25['Total revenue']}=0,0,{L}{rr['Total revenue']}*{L}{a25[c_]}/{L}{a25['Total revenue']})"
+                f["Total operating costs"] = f"=SUM({L}{rr['Staff costs']}:{L}{rr['Other operating costs']})"
+                f["GOP (gross operating profit)"] = f"={L}{rr['Total revenue']}-{L}{rr['Total operating costs']}"
+                f["Management fee"] = f"=Contract!$B$5*{L}{rr['Total revenue']}+Contract!$B$6*{L}{rr['GOP (gross operating profit)']}"
+                f["EBITDA"] = f"={L}{rr['GOP (gross operating profit)']}-{L}{rr['Management fee']}"
+            f["Total revenue: change vs 2025"] = f"=IF({L}{a25['Total revenue']}=0,0,{L}{rr['Total revenue']}/{L}{a25['Total revenue']}-1)"
+            f["EBITDA: change vs 2025"] = f"=IF({L}{a25['EBITDA']}=0,0,{L}{rr['EBITDA']}/{L}{a25['EBITDA']}-1)"
+            for label, formula in f.items():
+                c = ws.cell(rr[label], 2 + j, formula)
+                if label == "Management fee" and not g:
+                    c.font = GREEN
+        for label in PLAN_LINES + CHANGE_LINES:
+            ws.cell(rr[label], 6, rule[label]).font = NOTE
+            style(rr[label], label, "change" if label in CHANGE_LINES else "")
+        return rr
+
+    rows["budget"] = plan_block("budget", "Budget 2026, set in December 2025 (column B of the assumptions)", a25["EBITDA"] + 2)
+    rows["forecast"] = plan_block("forecast", "Forecast 2026 (latest estimate), November 2026: the same rules, column C of the assumptions",
+                                  rows["budget"]["EBITDA: change vs 2025"] + 2)
+    b, fc = rows["budget"], rows["forecast"]
+
+    # variance
+    vr = block("Variance: forecast − budget", fc["EBITDA: change vs 2025"] + 2, PLAN_LINES + EFFECT_LINES)
+    rows["variance"] = vr
+    for j, L in enumerate("BCDE"):
+        for label in PLAN_LINES:
+            ws.cell(vr[label], 2 + j, f"={L}{fc[label]}-{L}{b[label]}")
+        if j < 3:
+            ws.cell(vr["Volume effect (rooms revenue)"], 2 + j,
+                    f"=({L}{fc['Sold room-nights']}-{L}{b['Sold room-nights']})*{L}{b['ADR (€)']}")
+            ws.cell(vr["Price effect (rooms revenue)"], 2 + j,
+                    f"=({L}{fc['ADR (€)']}-{L}{b['ADR (€)']})*{L}{fc['Sold room-nights']}")
+        else:
+            for label in EFFECT_LINES:
+                ws.cell(vr[label], 5, f"=SUM(B{vr[label]}:D{vr[label]})")
+    for label in PLAN_LINES:
+        ws.cell(vr[label], 6, "forecast − budget (occupancy in percentage points)" if label == "Occupancy" else "forecast − budget").font = NOTE
+        style(vr[label], label)
+    ws.cell(vr["Volume effect (rooms revenue)"], 6, "(sold room-nights forecast − budget) × budget ADR").font = NOTE
+    ws.cell(vr["Price effect (rooms revenue)"], 6, "(forecast ADR − budget ADR) × forecast sold room-nights").font = NOTE
+    for label in EFFECT_LINES:
+        style(vr[label], label, "effect")
+    n = vr["Price effect (rooms revenue)"] + 2
+    ws.cell(n, 1, ("Volume effect + price effect = rooms revenue variance (Checks 9). Depreciation is unchanged (no new assets), "
+                   "so the plan stops at EBITDA. Lesson only, not here: spending per trip and the quiz numbers.")).font = NOTE
+    for col, w in {"A": 46, "B": 15, "C": 15, "D": 15, "E": 15, "F": 62}.items():
+        ws.column_dimensions[col].width = w
+    ws.row_dimensions[5].height = 30
+    ws.freeze_panes = "B6"
+    return rows
+
+
 def main():
     wb = Workbook()
     ws = wb.active
@@ -688,9 +883,10 @@ def main():
     build_returns(wb.create_sheet("Returns"), read_csv("data/balances_2025.csv"), prow, fa)
     dd = build_due_diligence(wb.create_sheet("Due diligence"), read_csv("data/dd_adjustments.csv"),
                              read_csv("data/net_debt_2025.csv"), read_csv("data/multiple.csv"), prow)
-    build_checks(wb.create_sheet("Checks"), d_first, d_last, prow, fa, dd)
+    bud = build_budget(wb.create_sheet("Budget"), read_csv("data/economic_assumptions.csv"), prow, layout)
+    build_checks(wb.create_sheet("Checks"), d_first, d_last, prow, fa, dd, bud)
     wb.save("output/hotel_group_model.xlsx")
-    print("Saved output/hotel_group_model.xlsx; fixed assets", fa, "; due diligence", dd)
+    print("Saved output/hotel_group_model.xlsx; budget rows: assumptions", bud["assump"], "; variance block starts", min(bud["variance"].values()) - 2)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@ check_excel.py compares every Excel result with these functions, so a wrong
 formula in Excel (or a wrong line here) shows up as a mismatch.
 Step 1: hotel KPIs. Step 2: the hotel P&L and its checks.
 Step 3: fixed assets, the depreciation journal entry, working capital and ROCE.
-Step 4: due diligence: adjusted EBITDA, net debt and debt-like items, the multiple and the price bridge."""
+Step 4: due diligence: adjusted EBITDA, net debt and debt-like items, the multiple and the price bridge.
+Step 5: the 2026 budget and forecast from real economic data, and the variance (volume and price)."""
 import csv
 import copy
 
@@ -30,6 +31,7 @@ def load_inputs(folder="data"):
         "dd_adjustments": read_csv(f"{folder}/dd_adjustments.csv"),
         "net_debt": read_csv(f"{folder}/net_debt_2025.csv"),
         "multiple": read_csv(f"{folder}/multiple.csv"),
+        "assumptions": read_csv(f"{folder}/economic_assumptions.csv"),
         "year_end": 2025,
     }
 
@@ -195,6 +197,73 @@ def step4_due_diligence(inp, pnl, checks):
     }
 
 
+# ---------------------------------------------------------------- Step 5
+VARIABLE = ["Food and beverage cost", "Sales and marketing"]                    # keep their 2025 share of revenue
+FIXED = ["Staff costs", "Utilities and energy", "Repairs and maintenance", "Other operating costs"]  # grow with price
+MONEY = ["Rooms revenue", "F&B and other revenue", "Total revenue"] + COST_LINES + [
+    "Total operating costs", "GOP (gross operating profit)", "Management fee", "EBITDA"]
+
+
+def step5_budget(inp, kpis, pnl):
+    """2025 actual, the 2026 budget and forecast (same rules, different data), and forecast - budget."""
+    a = {(x["case"], x["driver"]): float(x["value"]) for x in inp["assumptions"]}
+    terms = {t["term"]: float(t["value"]) for t in inp["contract"]}
+    occ25 = {h["hotel"]: float(h["occupancy"]) for h in inp["hotels"]}
+    adr25 = {h["hotel"]: float(h["adr_eur"]) for h in inp["hotels"]}
+
+    base = {}
+    for h in HOTELS + ["Group"]:
+        k, p = kpis[h], pnl[h]
+        base[h] = {"Available room-nights": k["Available"], "Sold room-nights": k["Sold"],
+                   "Occupancy": occ25[h] if h != "Group" else k["Occupancy"],
+                   "ADR (€)": adr25[h] if h != "Group" else k["ADR"],
+                   **{m: p["Management fee (as invoiced)"] if m == "Management fee" else p[m] for m in MONEY}}
+
+    def plan(case):
+        price, volume = a[(case, "price")], a[(case, "volume")]
+        out = {}
+        for h in HOTELS:
+            b = base[h]
+            x = {"Available room-nights": b["Available room-nights"],
+                 "Occupancy": b["Occupancy"] * (1 + volume),
+                 "ADR (€)": b["ADR (€)"] * (1 + price)}
+            x["Sold room-nights"] = x["Available room-nights"] * x["Occupancy"]
+            x["Rooms revenue"] = x["Sold room-nights"] * x["ADR (€)"]
+            x["F&B and other revenue"] = x["Rooms revenue"] * b["F&B and other revenue"] / b["Rooms revenue"]
+            x["Total revenue"] = x["Rooms revenue"] + x["F&B and other revenue"]
+            for c in FIXED:
+                x[c] = b[c] * (1 + price)
+            for c in VARIABLE:
+                x[c] = x["Total revenue"] * b[c] / b["Total revenue"]
+            x["Total operating costs"] = sum(x[c] for c in COST_LINES)
+            x["GOP (gross operating profit)"] = x["Total revenue"] - x["Total operating costs"]
+            x["Management fee"] = (terms["base_fee_pct_of_revenue"] * x["Total revenue"]
+                                   + terms["incentive_fee_pct_of_gop"] * x["GOP (gross operating profit)"])
+            x["EBITDA"] = x["GOP (gross operating profit)"] - x["Management fee"]
+            out[h] = x
+        g = {key: sum(out[h][key] for h in HOTELS) for key in ["Available room-nights", "Sold room-nights"] + MONEY}
+        g["Occupancy"] = g["Sold room-nights"] / g["Available room-nights"]
+        g["ADR (€)"] = g["Rooms revenue"] / g["Sold room-nights"]
+        out["Group"] = g
+        for h in HOTELS + ["Group"]:
+            out[h]["Total revenue: change vs 2025"] = out[h]["Total revenue"] / base[h]["Total revenue"] - 1
+            out[h]["EBITDA: change vs 2025"] = out[h]["EBITDA"] / base[h]["EBITDA"] - 1
+        return out
+
+    bud, fc = plan("budget"), plan("forecast")
+    var = {}
+    for h in HOTELS + ["Group"]:
+        var[h] = {key: fc[h][key] - bud[h][key] for key in base[h]}
+    for h in HOTELS:
+        var[h]["Volume effect (rooms revenue)"] = (fc[h]["Sold room-nights"] - bud[h]["Sold room-nights"]) * bud[h]["ADR (€)"]
+        var[h]["Price effect (rooms revenue)"] = (fc[h]["ADR (€)"] - bud[h]["ADR (€)"]) * fc[h]["Sold room-nights"]
+    for key in ("Volume effect (rooms revenue)", "Price effect (rooms revenue)"):
+        var["Group"][key] = sum(var[h][key] for h in HOTELS)
+    check9 = {h: var[h]["Volume effect (rooms revenue)"] + var[h]["Price effect (rooms revenue)"] - var[h]["Rooms revenue"]
+              for h in HOTELS}
+    return {"2025": base, "budget": bud, "forecast": fc, "variance": var, "check9": check9}
+
+
 def run_all(inp):
     """Everything the workbook calculates, from the inputs alone."""
     kpis = step1_kpis(inp)
@@ -205,8 +274,10 @@ def run_all(inp):
     checks["6"] = je["debits"] - je["credits"]
     dd = step4_due_diligence(inp, pnl, checks)
     checks["7"], checks["8"] = dd["check7"], dd["check8"]
+    budget = step5_budget(inp, kpis, pnl)
+    checks["9"] = budget["check9"]
     return {"kpis": kpis, "pnl": pnl, "checks": checks, "register": register, "by_hotel": by_hotel,
-            "je": je, "returns": returns, "dd": dd}
+            "je": je, "returns": returns, "dd": dd, "budget": budget}
 
 
 def with_changes(inp, changes):
@@ -227,3 +298,8 @@ if __name__ == "__main__":
     d = res["dd"]
     print(f"Due diligence: adjusted EBITDA €{d['qoe']['Group']['adjusted']:,.0f}; adjusted net debt €{d['adj_net_debt']:,.0f}; "
           f"at {d['multiple']:g}x: enterprise value €{d['after_dd']['ev']:,.0f}, price for the shares €{d['after_dd']['price']:,.0f}")
+    b = res["budget"]
+    print(f"Budget 2026: revenue €{b['budget']['Group']['Total revenue']:,.0f}, EBITDA €{b['budget']['Group']['EBITDA']:,.0f}; "
+          f"forecast EBITDA €{b['forecast']['Group']['EBITDA']:,.0f}; variance €{b['variance']['Group']['EBITDA']:,.0f} "
+          f"(rooms revenue: volume €{b['variance']['Group']['Volume effect (rooms revenue)']:,.0f}, "
+          f"price €{b['variance']['Group']['Price effect (rooms revenue)']:,.0f})")
