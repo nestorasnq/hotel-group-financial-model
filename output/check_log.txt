@@ -21,6 +21,7 @@ OK    input Returns!B5:D7 = balances_2025.csv (0 different)
 OK    input Due diligence!A6:E9 = dd_adjustments.csv (0 different)
 OK    input Due diligence loan, cash and bonuses = net_debt_2025.csv (0 different)
 OK    input Due diligence multiple and reference points = multiple.csv ([10, 14.93, 10.7, 7.6])
+OK    input Budget!B6:C9 = economic_assumptions.csv (7 values, 0 different)
 
 2. FORMULAS
 OK    every number that is not a blue input is a formula
@@ -32,6 +33,7 @@ OK    Due diligence: columns BC, rows 51–53 all use the same formula
 OK    P&L: the three hotel columns use the same formulas
 OK    Returns: the three hotel columns use the same formulas
 OK    Due diligence: the three hotel columns use the same formulas
+OK    Budget: the three hotel columns use the same formulas
 
 3–4. RESULTS AND THE WORKBOOK'S OWN CHECKS
 OK    KPIs City Available: excel 36500 python 36500.0000
@@ -322,9 +324,308 @@ OK    Due diligence effect on the price (a): excel 320000 python 320000.0000
 OK    Due diligence effect on the price (b): excel 1500000 python 1500000.0000
 OK    Due diligence effect on the price (c): excel -2900000 python -2900000.0000
 OK    Due diligence effect on the price (bonuses): excel -300000 python -300000.0000
+OK    Budget 2025 Available room-nights City: excel 36500 python 36500.0000
+OK    Budget 2025 Available room-nights Resort: excel 45000 python 45000.0000
+OK    Budget 2025 Available room-nights Island: excel 20000 python 20000.0000
+OK    Budget 2025 Available room-nights Group: excel 101500 python 101500.0000
+OK    Budget 2025 Sold room-nights City: excel 25550 python 25550.0000
+OK    Budget 2025 Sold room-nights Resort: excel 36000 python 36000.0000
+OK    Budget 2025 Sold room-nights Island: excel 12000 python 12000.0000
+OK    Budget 2025 Sold room-nights Group: excel 73550 python 73550.0000
+OK    Budget 2025 Occupancy City: excel 0.7 python 0.7000
+OK    Budget 2025 Occupancy Resort: excel 0.8 python 0.8000
+OK    Budget 2025 Occupancy Island: excel 0.6 python 0.6000
+OK    Budget 2025 Occupancy Group: excel 0.724630541871921 python 0.7246
+OK    Budget 2025 ADR (€) City: excel 100 python 100.0000
+OK    Budget 2025 ADR (€) Resort: excel 300 python 300.0000
+OK    Budget 2025 ADR (€) Island: excel 200 python 200.0000
+OK    Budget 2025 ADR (€) Group: excel 214.208021753909 python 214.2080
+OK    Budget 2025 Rooms revenue City: excel 2555000 python 2555000.0000
+OK    Budget 2025 Rooms revenue Resort: excel 10800000 python 10800000.0000
+OK    Budget 2025 Rooms revenue Island: excel 2400000 python 2400000.0000
+OK    Budget 2025 Rooms revenue Group: excel 15755000 python 15755000.0000
+OK    Budget 2025 F&B and other revenue City: excel 645000 python 645000.0000
+OK    Budget 2025 F&B and other revenue Resort: excel 4200000 python 4200000.0000
+OK    Budget 2025 F&B and other revenue Island: excel 600000 python 600000.0000
+OK    Budget 2025 F&B and other revenue Group: excel 5445000 python 5445000.0000
+OK    Budget 2025 Total revenue City: excel 3200000 python 3200000.0000
+OK    Budget 2025 Total revenue Resort: excel 15000000 python 15000000.0000
+OK    Budget 2025 Total revenue Island: excel 3000000 python 3000000.0000
+OK    Budget 2025 Total revenue Group: excel 21200000 python 21200000.0000
+OK    Budget 2025 Staff costs City: excel 1000000 python 1000000.0000
+OK    Budget 2025 Staff costs Resort: excel 4200000 python 4200000.0000
+OK    Budget 2025 Staff costs Island: excel 1000000 python 1000000.0000
+OK    Budget 2025 Staff costs Group: excel 6200000 python 6200000.0000
+OK    Budget 2025 Food and beverage cost City: excel 200000 python 200000.0000
+OK    Budget 2025 Food and beverage cost Resort: excel 1300000 python 1300000.0000
+OK    Budget 2025 Food and beverage cost Island: excel 200000 python 200000.0000
+OK    Budget 2025 Food and beverage cost Group: excel 1700000 python 1700000.0000
+OK    Budget 2025 Utilities and energy City: excel 300000 python 300000.0000
+OK    Budget 2025 Utilities and energy Resort: excel 1100000 python 1100000.0000
+OK    Budget 2025 Utilities and energy Island: excel 330000 python 330000.0000
+OK    Budget 2025 Utilities and energy Group: excel 1730000 python 1730000.0000
+OK    Budget 2025 Sales and marketing City: excel 300000 python 300000.0000
+OK    Budget 2025 Sales and marketing Resort: excel 1200000 python 1200000.0000
+OK    Budget 2025 Sales and marketing Island: excel 300000 python 300000.0000
+OK    Budget 2025 Sales and marketing Group: excel 1800000 python 1800000.0000
+OK    Budget 2025 Repairs and maintenance City: excel 120000 python 120000.0000
+OK    Budget 2025 Repairs and maintenance Resort: excel 450000 python 450000.0000
+OK    Budget 2025 Repairs and maintenance Island: excel 130000 python 130000.0000
+OK    Budget 2025 Repairs and maintenance Group: excel 700000 python 700000.0000
+OK    Budget 2025 Other operating costs City: excel 160000 python 160000.0000
+OK    Budget 2025 Other operating costs Resort: excel 450000 python 450000.0000
+OK    Budget 2025 Other operating costs Island: excel 140000 python 140000.0000
+OK    Budget 2025 Other operating costs Group: excel 750000 python 750000.0000
+OK    Budget 2025 Total operating costs City: excel 2080000 python 2080000.0000
+OK    Budget 2025 Total operating costs Resort: excel 8700000 python 8700000.0000
+OK    Budget 2025 Total operating costs Island: excel 2100000 python 2100000.0000
+OK    Budget 2025 Total operating costs Group: excel 12880000 python 12880000.0000
+OK    Budget 2025 GOP (gross operating profit) City: excel 1120000 python 1120000.0000
+OK    Budget 2025 GOP (gross operating profit) Resort: excel 6300000 python 6300000.0000
+OK    Budget 2025 GOP (gross operating profit) Island: excel 900000 python 900000.0000
+OK    Budget 2025 GOP (gross operating profit) Group: excel 8320000 python 8320000.0000
+OK    Budget 2025 Management fee City: excel 240000 python 240000.0000
+OK    Budget 2025 Management fee Resort: excel 1080000 python 1080000.0000
+OK    Budget 2025 Management fee Island: excel 180000 python 180000.0000
+OK    Budget 2025 Management fee Group: excel 1500000 python 1500000.0000
+OK    Budget 2025 EBITDA City: excel 880000 python 880000.0000
+OK    Budget 2025 EBITDA Resort: excel 5220000 python 5220000.0000
+OK    Budget 2025 EBITDA Island: excel 720000 python 720000.0000
+OK    Budget 2025 EBITDA Group: excel 6820000 python 6820000.0000
+OK    Budget budget Available room-nights City: excel 36500 python 36500.0000
+OK    Budget budget Available room-nights Resort: excel 45000 python 45000.0000
+OK    Budget budget Available room-nights Island: excel 20000 python 20000.0000
+OK    Budget budget Available room-nights Group: excel 101500 python 101500.0000
+OK    Budget budget Occupancy City: excel 0.728 python 0.7280
+OK    Budget budget Occupancy Resort: excel 0.832 python 0.8320
+OK    Budget budget Occupancy Island: excel 0.624 python 0.6240
+OK    Budget budget Occupancy Group: excel 0.753615763546798 python 0.7536
+OK    Budget budget ADR (€) City: excel 102.3 python 102.3000
+OK    Budget budget ADR (€) Resort: excel 306.9 python 306.9000
+OK    Budget budget ADR (€) Island: excel 204.6 python 204.6000
+OK    Budget budget ADR (€) Group: excel 219.134806254249 python 219.1348
+OK    Budget budget Sold room-nights City: excel 26572 python 26572.0000
+OK    Budget budget Sold room-nights Resort: excel 37440 python 37440.0000
+OK    Budget budget Sold room-nights Island: excel 12480 python 12480.0000
+OK    Budget budget Sold room-nights Group: excel 76492 python 76492.0000
+OK    Budget budget Rooms revenue City: excel 2718315.6 python 2718315.6000
+OK    Budget budget Rooms revenue Resort: excel 11490336 python 11490336.0000
+OK    Budget budget Rooms revenue Island: excel 2553408 python 2553408.0000
+OK    Budget budget Rooms revenue Group: excel 16762059.6 python 16762059.6000
+OK    Budget budget F&B and other revenue City: excel 686228.4 python 686228.4000
+OK    Budget budget F&B and other revenue Resort: excel 4468464 python 4468464.0000
+OK    Budget budget F&B and other revenue Island: excel 638352 python 638352.0000
+OK    Budget budget F&B and other revenue Group: excel 5793044.4 python 5793044.4000
+OK    Budget budget Total revenue City: excel 3404544 python 3404544.0000
+OK    Budget budget Total revenue Resort: excel 15958800 python 15958800.0000
+OK    Budget budget Total revenue Island: excel 3191760 python 3191760.0000
+OK    Budget budget Total revenue Group: excel 22555104 python 22555104.0000
+OK    Budget budget Staff costs City: excel 1023000 python 1023000.0000
+OK    Budget budget Staff costs Resort: excel 4296600 python 4296600.0000
+OK    Budget budget Staff costs Island: excel 1023000 python 1023000.0000
+OK    Budget budget Staff costs Group: excel 6342600 python 6342600.0000
+OK    Budget budget Utilities and energy City: excel 306900 python 306900.0000
+OK    Budget budget Utilities and energy Resort: excel 1125300 python 1125300.0000
+OK    Budget budget Utilities and energy Island: excel 337590 python 337590.0000
+OK    Budget budget Utilities and energy Group: excel 1769790 python 1769790.0000
+OK    Budget budget Repairs and maintenance City: excel 122760 python 122760.0000
+OK    Budget budget Repairs and maintenance Resort: excel 460350 python 460350.0000
+OK    Budget budget Repairs and maintenance Island: excel 132990 python 132990.0000
+OK    Budget budget Repairs and maintenance Group: excel 716100 python 716100.0000
+OK    Budget budget Other operating costs City: excel 163680 python 163680.0000
+OK    Budget budget Other operating costs Resort: excel 460350 python 460350.0000
+OK    Budget budget Other operating costs Island: excel 143220 python 143220.0000
+OK    Budget budget Other operating costs Group: excel 767250 python 767250.0000
+OK    Budget budget Food and beverage cost City: excel 212784 python 212784.0000
+OK    Budget budget Food and beverage cost Resort: excel 1383096 python 1383096.0000
+OK    Budget budget Food and beverage cost Island: excel 212784 python 212784.0000
+OK    Budget budget Food and beverage cost Group: excel 1808664 python 1808664.0000
+OK    Budget budget Sales and marketing City: excel 319176 python 319176.0000
+OK    Budget budget Sales and marketing Resort: excel 1276704 python 1276704.0000
+OK    Budget budget Sales and marketing Island: excel 319176 python 319176.0000
+OK    Budget budget Sales and marketing Group: excel 1915056 python 1915056.0000
+OK    Budget budget Total operating costs City: excel 2148300 python 2148300.0000
+OK    Budget budget Total operating costs Resort: excel 9002400 python 9002400.0000
+OK    Budget budget Total operating costs Island: excel 2168760 python 2168760.0000
+OK    Budget budget Total operating costs Group: excel 13319460 python 13319460.0000
+OK    Budget budget GOP (gross operating profit) City: excel 1256244 python 1256244.0000
+OK    Budget budget GOP (gross operating profit) Resort: excel 6956400 python 6956400.0000
+OK    Budget budget GOP (gross operating profit) Island: excel 1023000 python 1023000.0000
+OK    Budget budget GOP (gross operating profit) Group: excel 9235644 python 9235644.0000
+OK    Budget budget Management fee City: excel 227760.72 python 227760.7200
+OK    Budget budget Management fee Resort: excel 1174404 python 1174404.0000
+OK    Budget budget Management fee Island: excel 198052.8 python 198052.8000
+OK    Budget budget Management fee Group: excel 1600217.52 python 1600217.5200
+OK    Budget budget EBITDA City: excel 1028483.28 python 1028483.2800
+OK    Budget budget EBITDA Resort: excel 5781996 python 5781996.0000
+OK    Budget budget EBITDA Island: excel 824947.2 python 824947.2000
+OK    Budget budget EBITDA Group: excel 7635426.48 python 7635426.4800
+OK    Budget budget Total revenue: change vs 2025 City: excel 0.06392 python 0.0639
+OK    Budget budget Total revenue: change vs 2025 Resort: excel 0.06392 python 0.0639
+OK    Budget budget Total revenue: change vs 2025 Island: excel 0.06392 python 0.0639
+OK    Budget budget Total revenue: change vs 2025 Group: excel 0.06392 python 0.0639
+OK    Budget budget EBITDA: change vs 2025 City: excel 0.168731 python 0.1687
+OK    Budget budget EBITDA: change vs 2025 Resort: excel 0.107662068965517 python 0.1077
+OK    Budget budget EBITDA: change vs 2025 Island: excel 0.14576 python 0.1458
+OK    Budget budget EBITDA: change vs 2025 Group: excel 0.119564 python 0.1196
+OK    Budget forecast Available room-nights City: excel 36500 python 36500.0000
+OK    Budget forecast Available room-nights Resort: excel 45000 python 45000.0000
+OK    Budget forecast Available room-nights Island: excel 20000 python 20000.0000
+OK    Budget forecast Available room-nights Group: excel 101500 python 101500.0000
+OK    Budget forecast Occupancy City: excel 0.7581 python 0.7581
+OK    Budget forecast Occupancy Resort: excel 0.8664 python 0.8664
+OK    Budget forecast Occupancy Island: excel 0.6498 python 0.6498
+OK    Budget forecast Occupancy Group: excel 0.784774876847291 python 0.7848
+OK    Budget forecast ADR (€) City: excel 104.1 python 104.1000
+OK    Budget forecast ADR (€) Resort: excel 312.3 python 312.3000
+OK    Budget forecast ADR (€) Island: excel 208.2 python 208.2000
+OK    Budget forecast ADR (€) Group: excel 222.990550645819 python 222.9906
+OK    Budget forecast Sold room-nights City: excel 27670.65 python 27670.6500
+OK    Budget forecast Sold room-nights Resort: excel 38988 python 38988.0000
+OK    Budget forecast Sold room-nights Island: excel 12996 python 12996.0000
+OK    Budget forecast Sold room-nights Group: excel 79654.65 python 79654.6500
+OK    Budget forecast Rooms revenue City: excel 2880514.665 python 2880514.6650
+OK    Budget forecast Rooms revenue Resort: excel 12175952.4 python 12175952.4000
+OK    Budget forecast Rooms revenue Island: excel 2705767.2 python 2705767.2000
+OK    Budget forecast Rooms revenue Group: excel 17762234.265 python 17762234.2650
+OK    Budget forecast F&B and other revenue City: excel 727174.935 python 727174.9350
+OK    Budget forecast F&B and other revenue Resort: excel 4735092.6 python 4735092.6000
+OK    Budget forecast F&B and other revenue Island: excel 676441.8 python 676441.8000
+OK    Budget forecast F&B and other revenue Group: excel 6138709.335 python 6138709.3350
+OK    Budget forecast Total revenue City: excel 3607689.6 python 3607689.6000
+OK    Budget forecast Total revenue Resort: excel 16911045 python 16911045.0000
+OK    Budget forecast Total revenue Island: excel 3382209 python 3382209.0000
+OK    Budget forecast Total revenue Group: excel 23900943.6 python 23900943.6000
+OK    Budget forecast Staff costs City: excel 1041000 python 1041000.0000
+OK    Budget forecast Staff costs Resort: excel 4372200 python 4372200.0000
+OK    Budget forecast Staff costs Island: excel 1041000 python 1041000.0000
+OK    Budget forecast Staff costs Group: excel 6454200 python 6454200.0000
+OK    Budget forecast Utilities and energy City: excel 312300 python 312300.0000
+OK    Budget forecast Utilities and energy Resort: excel 1145100 python 1145100.0000
+OK    Budget forecast Utilities and energy Island: excel 343530 python 343530.0000
+OK    Budget forecast Utilities and energy Group: excel 1800930 python 1800930.0000
+OK    Budget forecast Repairs and maintenance City: excel 124920 python 124920.0000
+OK    Budget forecast Repairs and maintenance Resort: excel 468450 python 468450.0000
+OK    Budget forecast Repairs and maintenance Island: excel 135330 python 135330.0000
+OK    Budget forecast Repairs and maintenance Group: excel 728700 python 728700.0000
+OK    Budget forecast Other operating costs City: excel 166560 python 166560.0000
+OK    Budget forecast Other operating costs Resort: excel 468450 python 468450.0000
+OK    Budget forecast Other operating costs Island: excel 145740 python 145740.0000
+OK    Budget forecast Other operating costs Group: excel 780750 python 780750.0000
+OK    Budget forecast Food and beverage cost City: excel 225480.6 python 225480.6000
+OK    Budget forecast Food and beverage cost Resort: excel 1465623.9 python 1465623.9000
+OK    Budget forecast Food and beverage cost Island: excel 225480.6 python 225480.6000
+OK    Budget forecast Food and beverage cost Group: excel 1916585.1 python 1916585.1000
+OK    Budget forecast Sales and marketing City: excel 338220.9 python 338220.9000
+OK    Budget forecast Sales and marketing Resort: excel 1352883.6 python 1352883.6000
+OK    Budget forecast Sales and marketing Island: excel 338220.9 python 338220.9000
+OK    Budget forecast Sales and marketing Group: excel 2029325.4 python 2029325.4000
+OK    Budget forecast Total operating costs City: excel 2208481.5 python 2208481.5000
+OK    Budget forecast Total operating costs Resort: excel 9272707.5 python 9272707.5000
+OK    Budget forecast Total operating costs Island: excel 2229301.5 python 2229301.5000
+OK    Budget forecast Total operating costs Group: excel 13710490.5 python 13710490.5000
+OK    Budget forecast GOP (gross operating profit) City: excel 1399208.1 python 1399208.1000
+OK    Budget forecast GOP (gross operating profit) Resort: excel 7638337.5 python 7638337.5000
+OK    Budget forecast GOP (gross operating profit) Island: excel 1152907.5 python 1152907.5000
+OK    Budget forecast GOP (gross operating profit) Group: excel 10190453.1 python 10190453.1000
+OK    Budget forecast Management fee City: excel 248151.498 python 248151.4980
+OK    Budget forecast Management fee Resort: excel 1271165.1 python 1271165.1000
+OK    Budget forecast Management fee Island: excel 216757.02 python 216757.0200
+OK    Budget forecast Management fee Group: excel 1736073.618 python 1736073.6180
+OK    Budget forecast EBITDA City: excel 1151056.602 python 1151056.6020
+OK    Budget forecast EBITDA Resort: excel 6367172.4 python 6367172.4000
+OK    Budget forecast EBITDA Island: excel 936150.479999999 python 936150.4800
+OK    Budget forecast EBITDA Group: excel 8454379.482 python 8454379.4820
+OK    Budget forecast Total revenue: change vs 2025 City: excel 0.127403 python 0.1274
+OK    Budget forecast Total revenue: change vs 2025 Resort: excel 0.127403 python 0.1274
+OK    Budget forecast Total revenue: change vs 2025 Island: excel 0.127403 python 0.1274
+OK    Budget forecast Total revenue: change vs 2025 Group: excel 0.127403 python 0.1274
+OK    Budget forecast EBITDA: change vs 2025 City: excel 0.308018865909089 python 0.3080
+OK    Budget forecast EBITDA: change vs 2025 Resort: excel 0.219764827586207 python 0.2198
+OK    Budget forecast EBITDA: change vs 2025 Island: excel 0.300208999999999 python 0.3002
+OK    Budget forecast EBITDA: change vs 2025 Group: excel 0.239645085337243 python 0.2396
+OK    Budget variance Available room-nights City: excel 0 python 0.0000
+OK    Budget variance Available room-nights Resort: excel 0 python 0.0000
+OK    Budget variance Available room-nights Island: excel 0 python 0.0000
+OK    Budget variance Available room-nights Group: excel 0 python 0.0000
+OK    Budget variance Sold room-nights City: excel 1098.64999999999 python 1098.6500
+OK    Budget variance Sold room-nights Resort: excel 1548 python 1548.0000
+OK    Budget variance Sold room-nights Island: excel 515.999999999998 python 516.0000
+OK    Budget variance Sold room-nights Group: excel 3162.64999999999 python 3162.6500
+OK    Budget variance Occupancy City: excel 0.0300999999999999 python 0.0301
+OK    Budget variance Occupancy Resort: excel 0.0344 python 0.0344
+OK    Budget variance Occupancy Island: excel 0.0257999999999999 python 0.0258
+OK    Budget variance Occupancy Group: excel 0.0311591133004926 python 0.0312
+OK    Budget variance ADR (€) City: excel 1.8 python 1.8000
+OK    Budget variance ADR (€) Resort: excel 5.39999999999998 python 5.4000
+OK    Budget variance ADR (€) Island: excel 3.59999999999999 python 3.6000
+OK    Budget variance ADR (€) Group: excel 3.85574439157034 python 3.8557
+OK    Budget variance Rooms revenue City: excel 162199.064999999 python 162199.0650
+OK    Budget variance Rooms revenue Resort: excel 685616.399999999 python 685616.4000
+OK    Budget variance Rooms revenue Island: excel 152359.199999999 python 152359.2000
+OK    Budget variance Rooms revenue Group: excel 1000174.665 python 1000174.6650
+OK    Budget variance F&B and other revenue City: excel 40946.5349999998 python 40946.5350
+OK    Budget variance F&B and other revenue Resort: excel 266628.6 python 266628.6000
+OK    Budget variance F&B and other revenue Island: excel 38089.7999999998 python 38089.8000
+OK    Budget variance F&B and other revenue Group: excel 345664.934999999 python 345664.9350
+OK    Budget variance Total revenue City: excel 203145.599999999 python 203145.6000
+OK    Budget variance Total revenue Resort: excel 952245 python 952245.0000
+OK    Budget variance Total revenue Island: excel 190448.999999999 python 190449.0000
+OK    Budget variance Total revenue Group: excel 1345839.6 python 1345839.6000
+OK    Budget variance Staff costs City: excel 18000 python 18000.0000
+OK    Budget variance Staff costs Resort: excel 75600 python 75600.0000
+OK    Budget variance Staff costs Island: excel 18000 python 18000.0000
+OK    Budget variance Staff costs Group: excel 111600 python 111600.0000
+OK    Budget variance Food and beverage cost City: excel 12696.5999999999 python 12696.6000
+OK    Budget variance Food and beverage cost Resort: excel 82527.8999999999 python 82527.9000
+OK    Budget variance Food and beverage cost Island: excel 12696.5999999999 python 12696.6000
+OK    Budget variance Food and beverage cost Group: excel 107921.1 python 107921.1000
+OK    Budget variance Utilities and energy City: excel 5400 python 5400.0000
+OK    Budget variance Utilities and energy Resort: excel 19800 python 19800.0000
+OK    Budget variance Utilities and energy Island: excel 5940.00000000006 python 5940.0000
+OK    Budget variance Utilities and energy Group: excel 31140 python 31140.0000
+OK    Budget variance Sales and marketing City: excel 19044.8999999999 python 19044.9000
+OK    Budget variance Sales and marketing Resort: excel 76179.6000000001 python 76179.6000
+OK    Budget variance Sales and marketing Island: excel 19044.8999999999 python 19044.9000
+OK    Budget variance Sales and marketing Group: excel 114269.4 python 114269.4000
+OK    Budget variance Repairs and maintenance City: excel 2160 python 2160.0000
+OK    Budget variance Repairs and maintenance Resort: excel 8100 python 8100.0000
+OK    Budget variance Repairs and maintenance Island: excel 2340 python 2340.0000
+OK    Budget variance Repairs and maintenance Group: excel 12600 python 12600.0000
+OK    Budget variance Other operating costs City: excel 2880 python 2880.0000
+OK    Budget variance Other operating costs Resort: excel 8100 python 8100.0000
+OK    Budget variance Other operating costs Island: excel 2520 python 2520.0000
+OK    Budget variance Other operating costs Group: excel 13500 python 13500.0000
+OK    Budget variance Total operating costs City: excel 60181.5 python 60181.5000
+OK    Budget variance Total operating costs Resort: excel 270307.5 python 270307.5000
+OK    Budget variance Total operating costs Island: excel 60541.5 python 60541.5000
+OK    Budget variance Total operating costs Group: excel 391030.5 python 391030.5000
+OK    Budget variance GOP (gross operating profit) City: excel 142964.099999999 python 142964.1000
+OK    Budget variance GOP (gross operating profit) Resort: excel 681937.5 python 681937.5000
+OK    Budget variance GOP (gross operating profit) Island: excel 129907.499999999 python 129907.5000
+OK    Budget variance GOP (gross operating profit) Group: excel 954809.099999998 python 954809.1000
+OK    Budget variance Management fee City: excel 20390.7779999998 python 20390.7780
+OK    Budget variance Management fee Resort: excel 96761.1000000001 python 96761.1000
+OK    Budget variance Management fee Island: excel 18704.2199999999 python 18704.2200
+OK    Budget variance Management fee Group: excel 135856.098 python 135856.0980
+OK    Budget variance EBITDA City: excel 122573.321999999 python 122573.3220
+OK    Budget variance EBITDA Resort: excel 585176.4 python 585176.4000
+OK    Budget variance EBITDA Island: excel 111203.279999999 python 111203.2800
+OK    Budget variance EBITDA Group: excel 818953.001999999 python 818953.0020
+OK    Budget variance Volume effect (rooms revenue) City: excel 112391.894999999 python 112391.8950
+OK    Budget variance Volume effect (rooms revenue) Resort: excel 475081.2 python 475081.2000
+OK    Budget variance Volume effect (rooms revenue) Island: excel 105573.6 python 105573.6000
+OK    Budget variance Volume effect (rooms revenue) Group: excel 693046.694999999 python 693046.6950
+OK    Budget variance Price effect (rooms revenue) City: excel 49807.1699999999 python 49807.1700
+OK    Budget variance Price effect (rooms revenue) Resort: excel 210535.199999999 python 210535.2000
+OK    Budget variance Price effect (rooms revenue) Island: excel 46785.5999999999 python 46785.6000
+OK    Budget variance Price effect (rooms revenue) Group: excel 307127.969999999 python 307127.9700
+OK    check 9 volume + price − rooms revenue variance City: 0
+OK    check 9 volume + price − rooms revenue variance Resort: 0
+OK    check 9 volume + price − rooms revenue variance Island: 0
 
 5. CHANGE TEST
-      changed: Resort occupancy 80%→70%; base fee 3%→4%; City building life 40→50 years; Island receivables 120k→240k; multiple 10x→12x; storm add-back 150k→100k
+      changed: Resort occupancy 80%→70%; base fee 3%→4%; City building life 40→50 years; Island receivables 120k→240k; multiple 10x→12x; storm add-back 150k→100k; forecast price 4.1%→1.3% (Lesson 5's spending-per-trip case)
 OK    [changed] KPIs City Available: excel 36500 python 36500.0000
 OK    [changed] KPIs City Sold: excel 25550 python 25550.0000
 OK    [changed] KPIs City Rooms revenue: excel 2555000 python 2555000.0000
@@ -613,6 +914,311 @@ OK    [changed] Due diligence effect on the price (a): excel -2160000 python -21
 OK    [changed] Due diligence effect on the price (b): excel 1200000 python 1200000.0000
 OK    [changed] Due diligence effect on the price (c): excel -3480000 python -3480000.0000
 OK    [changed] Due diligence effect on the price (bonuses): excel -300000 python -300000.0000
-      288 results compared after the change
+OK    [changed] Budget 2025 Available room-nights City: excel 36500 python 36500.0000
+OK    [changed] Budget 2025 Available room-nights Resort: excel 45000 python 45000.0000
+OK    [changed] Budget 2025 Available room-nights Island: excel 20000 python 20000.0000
+OK    [changed] Budget 2025 Available room-nights Group: excel 101500 python 101500.0000
+OK    [changed] Budget 2025 Sold room-nights City: excel 25550 python 25550.0000
+OK    [changed] Budget 2025 Sold room-nights Resort: excel 31500 python 31500.0000
+OK    [changed] Budget 2025 Sold room-nights Island: excel 12000 python 12000.0000
+OK    [changed] Budget 2025 Sold room-nights Group: excel 69050 python 69050.0000
+OK    [changed] Budget 2025 Occupancy City: excel 0.7 python 0.7000
+OK    [changed] Budget 2025 Occupancy Resort: excel 0.7 python 0.7000
+OK    [changed] Budget 2025 Occupancy Island: excel 0.6 python 0.6000
+OK    [changed] Budget 2025 Occupancy Group: excel 0.680295566502463 python 0.6803
+OK    [changed] Budget 2025 ADR (€) City: excel 100 python 100.0000
+OK    [changed] Budget 2025 ADR (€) Resort: excel 300 python 300.0000
+OK    [changed] Budget 2025 ADR (€) Island: excel 200 python 200.0000
+OK    [changed] Budget 2025 ADR (€) Group: excel 208.616944243302 python 208.6169
+OK    [changed] Budget 2025 Rooms revenue City: excel 2555000 python 2555000.0000
+OK    [changed] Budget 2025 Rooms revenue Resort: excel 10800000 python 10800000.0000
+OK    [changed] Budget 2025 Rooms revenue Island: excel 2400000 python 2400000.0000
+OK    [changed] Budget 2025 Rooms revenue Group: excel 15755000 python 15755000.0000
+OK    [changed] Budget 2025 F&B and other revenue City: excel 645000 python 645000.0000
+OK    [changed] Budget 2025 F&B and other revenue Resort: excel 4200000 python 4200000.0000
+OK    [changed] Budget 2025 F&B and other revenue Island: excel 600000 python 600000.0000
+OK    [changed] Budget 2025 F&B and other revenue Group: excel 5445000 python 5445000.0000
+OK    [changed] Budget 2025 Total revenue City: excel 3200000 python 3200000.0000
+OK    [changed] Budget 2025 Total revenue Resort: excel 15000000 python 15000000.0000
+OK    [changed] Budget 2025 Total revenue Island: excel 3000000 python 3000000.0000
+OK    [changed] Budget 2025 Total revenue Group: excel 21200000 python 21200000.0000
+OK    [changed] Budget 2025 Staff costs City: excel 1000000 python 1000000.0000
+OK    [changed] Budget 2025 Staff costs Resort: excel 4200000 python 4200000.0000
+OK    [changed] Budget 2025 Staff costs Island: excel 1000000 python 1000000.0000
+OK    [changed] Budget 2025 Staff costs Group: excel 6200000 python 6200000.0000
+OK    [changed] Budget 2025 Food and beverage cost City: excel 200000 python 200000.0000
+OK    [changed] Budget 2025 Food and beverage cost Resort: excel 1300000 python 1300000.0000
+OK    [changed] Budget 2025 Food and beverage cost Island: excel 200000 python 200000.0000
+OK    [changed] Budget 2025 Food and beverage cost Group: excel 1700000 python 1700000.0000
+OK    [changed] Budget 2025 Utilities and energy City: excel 300000 python 300000.0000
+OK    [changed] Budget 2025 Utilities and energy Resort: excel 1100000 python 1100000.0000
+OK    [changed] Budget 2025 Utilities and energy Island: excel 330000 python 330000.0000
+OK    [changed] Budget 2025 Utilities and energy Group: excel 1730000 python 1730000.0000
+OK    [changed] Budget 2025 Sales and marketing City: excel 300000 python 300000.0000
+OK    [changed] Budget 2025 Sales and marketing Resort: excel 1200000 python 1200000.0000
+OK    [changed] Budget 2025 Sales and marketing Island: excel 300000 python 300000.0000
+OK    [changed] Budget 2025 Sales and marketing Group: excel 1800000 python 1800000.0000
+OK    [changed] Budget 2025 Repairs and maintenance City: excel 120000 python 120000.0000
+OK    [changed] Budget 2025 Repairs and maintenance Resort: excel 450000 python 450000.0000
+OK    [changed] Budget 2025 Repairs and maintenance Island: excel 130000 python 130000.0000
+OK    [changed] Budget 2025 Repairs and maintenance Group: excel 700000 python 700000.0000
+OK    [changed] Budget 2025 Other operating costs City: excel 160000 python 160000.0000
+OK    [changed] Budget 2025 Other operating costs Resort: excel 450000 python 450000.0000
+OK    [changed] Budget 2025 Other operating costs Island: excel 140000 python 140000.0000
+OK    [changed] Budget 2025 Other operating costs Group: excel 750000 python 750000.0000
+OK    [changed] Budget 2025 Total operating costs City: excel 2080000 python 2080000.0000
+OK    [changed] Budget 2025 Total operating costs Resort: excel 8700000 python 8700000.0000
+OK    [changed] Budget 2025 Total operating costs Island: excel 2100000 python 2100000.0000
+OK    [changed] Budget 2025 Total operating costs Group: excel 12880000 python 12880000.0000
+OK    [changed] Budget 2025 GOP (gross operating profit) City: excel 1120000 python 1120000.0000
+OK    [changed] Budget 2025 GOP (gross operating profit) Resort: excel 6300000 python 6300000.0000
+OK    [changed] Budget 2025 GOP (gross operating profit) Island: excel 900000 python 900000.0000
+OK    [changed] Budget 2025 GOP (gross operating profit) Group: excel 8320000 python 8320000.0000
+OK    [changed] Budget 2025 Management fee City: excel 240000 python 240000.0000
+OK    [changed] Budget 2025 Management fee Resort: excel 1080000 python 1080000.0000
+OK    [changed] Budget 2025 Management fee Island: excel 180000 python 180000.0000
+OK    [changed] Budget 2025 Management fee Group: excel 1500000 python 1500000.0000
+OK    [changed] Budget 2025 EBITDA City: excel 880000 python 880000.0000
+OK    [changed] Budget 2025 EBITDA Resort: excel 5220000 python 5220000.0000
+OK    [changed] Budget 2025 EBITDA Island: excel 720000 python 720000.0000
+OK    [changed] Budget 2025 EBITDA Group: excel 6820000 python 6820000.0000
+OK    [changed] Budget budget Available room-nights City: excel 36500 python 36500.0000
+OK    [changed] Budget budget Available room-nights Resort: excel 45000 python 45000.0000
+OK    [changed] Budget budget Available room-nights Island: excel 20000 python 20000.0000
+OK    [changed] Budget budget Available room-nights Group: excel 101500 python 101500.0000
+OK    [changed] Budget budget Occupancy City: excel 0.728 python 0.7280
+OK    [changed] Budget budget Occupancy Resort: excel 0.728 python 0.7280
+OK    [changed] Budget budget Occupancy Island: excel 0.624 python 0.6240
+OK    [changed] Budget budget Occupancy Group: excel 0.707507389162562 python 0.7075
+OK    [changed] Budget budget ADR (€) City: excel 102.3 python 102.3000
+OK    [changed] Budget budget ADR (€) Resort: excel 306.9 python 306.9000
+OK    [changed] Budget budget ADR (€) Island: excel 204.6 python 204.6000
+OK    [changed] Budget budget ADR (€) Group: excel 213.415133960898 python 213.4151
+OK    [changed] Budget budget Sold room-nights City: excel 26572 python 26572.0000
+OK    [changed] Budget budget Sold room-nights Resort: excel 32760 python 32760.0000
+OK    [changed] Budget budget Sold room-nights Island: excel 12480 python 12480.0000
+OK    [changed] Budget budget Sold room-nights Group: excel 71812 python 71812.0000
+OK    [changed] Budget budget Rooms revenue City: excel 2718315.6 python 2718315.6000
+OK    [changed] Budget budget Rooms revenue Resort: excel 10054044 python 10054044.0000
+OK    [changed] Budget budget Rooms revenue Island: excel 2553408 python 2553408.0000
+OK    [changed] Budget budget Rooms revenue Group: excel 15325767.6 python 15325767.6000
+OK    [changed] Budget budget F&B and other revenue City: excel 686228.4 python 686228.4000
+OK    [changed] Budget budget F&B and other revenue Resort: excel 3909906 python 3909906.0000
+OK    [changed] Budget budget F&B and other revenue Island: excel 638352 python 638352.0000
+OK    [changed] Budget budget F&B and other revenue Group: excel 5234486.4 python 5234486.4000
+OK    [changed] Budget budget Total revenue City: excel 3404544 python 3404544.0000
+OK    [changed] Budget budget Total revenue Resort: excel 13963950 python 13963950.0000
+OK    [changed] Budget budget Total revenue Island: excel 3191760 python 3191760.0000
+OK    [changed] Budget budget Total revenue Group: excel 20560254 python 20560254.0000
+OK    [changed] Budget budget Staff costs City: excel 1023000 python 1023000.0000
+OK    [changed] Budget budget Staff costs Resort: excel 4296600 python 4296600.0000
+OK    [changed] Budget budget Staff costs Island: excel 1023000 python 1023000.0000
+OK    [changed] Budget budget Staff costs Group: excel 6342600 python 6342600.0000
+OK    [changed] Budget budget Utilities and energy City: excel 306900 python 306900.0000
+OK    [changed] Budget budget Utilities and energy Resort: excel 1125300 python 1125300.0000
+OK    [changed] Budget budget Utilities and energy Island: excel 337590 python 337590.0000
+OK    [changed] Budget budget Utilities and energy Group: excel 1769790 python 1769790.0000
+OK    [changed] Budget budget Repairs and maintenance City: excel 122760 python 122760.0000
+OK    [changed] Budget budget Repairs and maintenance Resort: excel 460350 python 460350.0000
+OK    [changed] Budget budget Repairs and maintenance Island: excel 132990 python 132990.0000
+OK    [changed] Budget budget Repairs and maintenance Group: excel 716100 python 716100.0000
+OK    [changed] Budget budget Other operating costs City: excel 163680 python 163680.0000
+OK    [changed] Budget budget Other operating costs Resort: excel 460350 python 460350.0000
+OK    [changed] Budget budget Other operating costs Island: excel 143220 python 143220.0000
+OK    [changed] Budget budget Other operating costs Group: excel 767250 python 767250.0000
+OK    [changed] Budget budget Food and beverage cost City: excel 212784 python 212784.0000
+OK    [changed] Budget budget Food and beverage cost Resort: excel 1210209 python 1210209.0000
+OK    [changed] Budget budget Food and beverage cost Island: excel 212784 python 212784.0000
+OK    [changed] Budget budget Food and beverage cost Group: excel 1635777 python 1635777.0000
+OK    [changed] Budget budget Sales and marketing City: excel 319176 python 319176.0000
+OK    [changed] Budget budget Sales and marketing Resort: excel 1117116 python 1117116.0000
+OK    [changed] Budget budget Sales and marketing Island: excel 319176 python 319176.0000
+OK    [changed] Budget budget Sales and marketing Group: excel 1755468 python 1755468.0000
+OK    [changed] Budget budget Total operating costs City: excel 2148300 python 2148300.0000
+OK    [changed] Budget budget Total operating costs Resort: excel 8669925 python 8669925.0000
+OK    [changed] Budget budget Total operating costs Island: excel 2168760 python 2168760.0000
+OK    [changed] Budget budget Total operating costs Group: excel 12986985 python 12986985.0000
+OK    [changed] Budget budget GOP (gross operating profit) City: excel 1256244 python 1256244.0000
+OK    [changed] Budget budget GOP (gross operating profit) Resort: excel 5294025 python 5294025.0000
+OK    [changed] Budget budget GOP (gross operating profit) Island: excel 1023000 python 1023000.0000
+OK    [changed] Budget budget GOP (gross operating profit) Group: excel 7573269 python 7573269.0000
+OK    [changed] Budget budget Management fee City: excel 261806.16 python 261806.1600
+OK    [changed] Budget budget Management fee Resort: excel 1087960.5 python 1087960.5000
+OK    [changed] Budget budget Management fee Island: excel 229970.4 python 229970.4000
+OK    [changed] Budget budget Management fee Group: excel 1579737.06 python 1579737.0600
+OK    [changed] Budget budget EBITDA City: excel 994437.84 python 994437.8400
+OK    [changed] Budget budget EBITDA Resort: excel 4206064.5 python 4206064.5000
+OK    [changed] Budget budget EBITDA Island: excel 793029.6 python 793029.6000
+OK    [changed] Budget budget EBITDA Group: excel 5993531.94 python 5993531.9400
+OK    [changed] Budget budget Total revenue: change vs 2025 City: excel 0.06392 python 0.0639
+OK    [changed] Budget budget Total revenue: change vs 2025 Resort: excel -0.06907 python -0.0691
+OK    [changed] Budget budget Total revenue: change vs 2025 Island: excel 0.06392 python 0.0639
+OK    [changed] Budget budget Total revenue: change vs 2025 Group: excel -0.0301766981132076 python -0.0302
+OK    [changed] Budget budget EBITDA: change vs 2025 City: excel 0.130043 python 0.1300
+OK    [changed] Budget budget EBITDA: change vs 2025 Resort: excel -0.194240517241379 python -0.1942
+OK    [changed] Budget budget EBITDA: change vs 2025 Island: excel 0.10143 python 0.1014
+OK    [changed] Budget budget EBITDA: change vs 2025 Group: excel -0.121183 python -0.1212
+OK    [changed] Budget forecast Available room-nights City: excel 36500 python 36500.0000
+OK    [changed] Budget forecast Available room-nights Resort: excel 45000 python 45000.0000
+OK    [changed] Budget forecast Available room-nights Island: excel 20000 python 20000.0000
+OK    [changed] Budget forecast Available room-nights Group: excel 101500 python 101500.0000
+OK    [changed] Budget forecast Occupancy City: excel 0.7581 python 0.7581
+OK    [changed] Budget forecast Occupancy Resort: excel 0.7581 python 0.7581
+OK    [changed] Budget forecast Occupancy Island: excel 0.6498 python 0.6498
+OK    [changed] Budget forecast Occupancy Group: excel 0.736760098522167 python 0.7368
+OK    [changed] Budget forecast ADR (€) City: excel 101.3 python 101.3000
+OK    [changed] Budget forecast ADR (€) Resort: excel 303.9 python 303.9000
+OK    [changed] Budget forecast ADR (€) Island: excel 202.6 python 202.6000
+OK    [changed] Budget forecast ADR (€) Group: excel 211.328964518465 python 211.3290
+OK    [changed] Budget forecast Sold room-nights City: excel 27670.65 python 27670.6500
+OK    [changed] Budget forecast Sold room-nights Resort: excel 34114.5 python 34114.5000
+OK    [changed] Budget forecast Sold room-nights Island: excel 12996 python 12996.0000
+OK    [changed] Budget forecast Sold room-nights Group: excel 74781.15 python 74781.1500
+OK    [changed] Budget forecast Rooms revenue City: excel 2803036.845 python 2803036.8450
+OK    [changed] Budget forecast Rooms revenue Resort: excel 10367396.55 python 10367396.5500
+OK    [changed] Budget forecast Rooms revenue Island: excel 2632989.6 python 2632989.6000
+OK    [changed] Budget forecast Rooms revenue Group: excel 15803422.995 python 15803422.9950
+OK    [changed] Budget forecast F&B and other revenue City: excel 707615.955 python 707615.9550
+OK    [changed] Budget forecast F&B and other revenue Resort: excel 4031765.325 python 4031765.3250
+OK    [changed] Budget forecast F&B and other revenue Island: excel 658247.4 python 658247.4000
+OK    [changed] Budget forecast F&B and other revenue Group: excel 5397628.68 python 5397628.6800
+OK    [changed] Budget forecast Total revenue City: excel 3510652.8 python 3510652.8000
+OK    [changed] Budget forecast Total revenue Resort: excel 14399161.875 python 14399161.8750
+OK    [changed] Budget forecast Total revenue Island: excel 3291237 python 3291237.0000
+OK    [changed] Budget forecast Total revenue Group: excel 21201051.675 python 21201051.6750
+OK    [changed] Budget forecast Staff costs City: excel 1013000 python 1013000.0000
+OK    [changed] Budget forecast Staff costs Resort: excel 4254600 python 4254600.0000
+OK    [changed] Budget forecast Staff costs Island: excel 1013000 python 1013000.0000
+OK    [changed] Budget forecast Staff costs Group: excel 6280600 python 6280600.0000
+OK    [changed] Budget forecast Utilities and energy City: excel 303900 python 303900.0000
+OK    [changed] Budget forecast Utilities and energy Resort: excel 1114300 python 1114300.0000
+OK    [changed] Budget forecast Utilities and energy Island: excel 334290 python 334290.0000
+OK    [changed] Budget forecast Utilities and energy Group: excel 1752490 python 1752490.0000
+OK    [changed] Budget forecast Repairs and maintenance City: excel 121560 python 121560.0000
+OK    [changed] Budget forecast Repairs and maintenance Resort: excel 455850 python 455850.0000
+OK    [changed] Budget forecast Repairs and maintenance Island: excel 131690 python 131690.0000
+OK    [changed] Budget forecast Repairs and maintenance Group: excel 709100 python 709100.0000
+OK    [changed] Budget forecast Other operating costs City: excel 162080 python 162080.0000
+OK    [changed] Budget forecast Other operating costs Resort: excel 455850 python 455850.0000
+OK    [changed] Budget forecast Other operating costs Island: excel 141820 python 141820.0000
+OK    [changed] Budget forecast Other operating costs Group: excel 759750 python 759750.0000
+OK    [changed] Budget forecast Food and beverage cost City: excel 219415.8 python 219415.8000
+OK    [changed] Budget forecast Food and beverage cost Resort: excel 1247927.3625 python 1247927.3625
+OK    [changed] Budget forecast Food and beverage cost Island: excel 219415.8 python 219415.8000
+OK    [changed] Budget forecast Food and beverage cost Group: excel 1686758.9625 python 1686758.9625
+OK    [changed] Budget forecast Sales and marketing City: excel 329123.7 python 329123.7000
+OK    [changed] Budget forecast Sales and marketing Resort: excel 1151932.95 python 1151932.9500
+OK    [changed] Budget forecast Sales and marketing Island: excel 329123.7 python 329123.7000
+OK    [changed] Budget forecast Sales and marketing Group: excel 1810180.35 python 1810180.3500
+OK    [changed] Budget forecast Total operating costs City: excel 2149079.5 python 2149079.5000
+OK    [changed] Budget forecast Total operating costs Resort: excel 8680460.3125 python 8680460.3125
+OK    [changed] Budget forecast Total operating costs Island: excel 2169339.5 python 2169339.5000
+OK    [changed] Budget forecast Total operating costs Group: excel 12998879.3125 python 12998879.3125
+OK    [changed] Budget forecast GOP (gross operating profit) City: excel 1361573.3 python 1361573.3000
+OK    [changed] Budget forecast GOP (gross operating profit) Resort: excel 5718701.5625 python 5718701.5625
+OK    [changed] Budget forecast GOP (gross operating profit) Island: excel 1121897.5 python 1121897.5000
+OK    [changed] Budget forecast GOP (gross operating profit) Group: excel 8202172.3625 python 8202172.3625
+OK    [changed] Budget forecast Management fee City: excel 276583.442 python 276583.4420
+OK    [changed] Budget forecast Management fee Resort: excel 1147836.63125 python 1147836.6312
+OK    [changed] Budget forecast Management fee Island: excel 243839.23 python 243839.2300
+OK    [changed] Budget forecast Management fee Group: excel 1668259.30325 python 1668259.3032
+OK    [changed] Budget forecast EBITDA City: excel 1084989.858 python 1084989.8580
+OK    [changed] Budget forecast EBITDA Resort: excel 4570864.93125 python 4570864.9312
+OK    [changed] Budget forecast EBITDA Island: excel 878058.27 python 878058.2700
+OK    [changed] Budget forecast EBITDA Group: excel 6533913.05925 python 6533913.0592
+OK    [changed] Budget forecast Total revenue: change vs 2025 City: excel 0.0970789999999995 python 0.0971
+OK    [changed] Budget forecast Total revenue: change vs 2025 Resort: excel -0.0400558750000003 python -0.0401
+OK    [changed] Budget forecast Total revenue: change vs 2025 Island: excel 0.0970789999999997 python 0.0971
+OK    [changed] Budget forecast Total revenue: change vs 2025 Group: excel 4.9607311320532e-05 python 0.0000
+OK    [changed] Budget forecast EBITDA: change vs 2025 City: excel 0.232943020454544 python 0.2329
+OK    [changed] Budget forecast EBITDA: change vs 2025 Resort: excel -0.124355377155173 python -0.1244
+OK    [changed] Budget forecast EBITDA: change vs 2025 Island: excel 0.219525374999999 python 0.2195
+OK    [changed] Budget forecast EBITDA: change vs 2025 Group: excel -0.0419482317815253 python -0.0419
+OK    [changed] Budget variance Available room-nights City: excel 0 python 0.0000
+OK    [changed] Budget variance Available room-nights Resort: excel 0 python 0.0000
+OK    [changed] Budget variance Available room-nights Island: excel 0 python 0.0000
+OK    [changed] Budget variance Available room-nights Group: excel 0 python 0.0000
+OK    [changed] Budget variance Sold room-nights City: excel 1098.64999999999 python 1098.6500
+OK    [changed] Budget variance Sold room-nights Resort: excel 1354.49999999999 python 1354.5000
+OK    [changed] Budget variance Sold room-nights Island: excel 515.999999999998 python 516.0000
+OK    [changed] Budget variance Sold room-nights Group: excel 2969.14999999998 python 2969.1500
+OK    [changed] Budget variance Occupancy City: excel 0.0300999999999999 python 0.0301
+OK    [changed] Budget variance Occupancy Resort: excel 0.0300999999999999 python 0.0301
+OK    [changed] Budget variance Occupancy Island: excel 0.0257999999999999 python 0.0258
+OK    [changed] Budget variance Occupancy Group: excel 0.0292527093596057 python 0.0293
+OK    [changed] Budget variance ADR (€) City: excel -1.00000000000001 python -1.0000
+OK    [changed] Budget variance ADR (€) Resort: excel -3 python -3.0000
+OK    [changed] Budget variance ADR (€) Island: excel -2.00000000000003 python -2.0000
+OK    [changed] Budget variance ADR (€) Group: excel -2.086169442433 python -2.0862
+OK    [changed] Budget variance Rooms revenue City: excel 84721.2449999987 python 84721.2450
+OK    [changed] Budget variance Rooms revenue Resort: excel 313352.549999997 python 313352.5500
+OK    [changed] Budget variance Rooms revenue Island: excel 79581.5999999992 python 79581.6000
+OK    [changed] Budget variance Rooms revenue Group: excel 477655.394999996 python 477655.3950
+OK    [changed] Budget variance F&B and other revenue City: excel 21387.5549999997 python 21387.5550
+OK    [changed] Budget variance F&B and other revenue Resort: excel 121859.324999998 python 121859.3250
+OK    [changed] Budget variance F&B and other revenue Island: excel 19895.3999999998 python 19895.4000
+OK    [changed] Budget variance F&B and other revenue Group: excel 163142.279999997 python 163142.2800
+OK    [changed] Budget variance Total revenue City: excel 106108.799999998 python 106108.8000
+OK    [changed] Budget variance Total revenue Resort: excel 435211.874999996 python 435211.8750
+OK    [changed] Budget variance Total revenue Island: excel 99476.9999999991 python 99477.0000
+OK    [changed] Budget variance Total revenue Group: excel 640797.674999993 python 640797.6750
+OK    [changed] Budget variance Staff costs City: excel -10000 python -10000.0000
+OK    [changed] Budget variance Staff costs Resort: excel -42000 python -42000.0000
+OK    [changed] Budget variance Staff costs Island: excel -10000 python -10000.0000
+OK    [changed] Budget variance Staff costs Group: excel -62000 python -62000.0000
+OK    [changed] Budget variance Food and beverage cost City: excel 6631.79999999987 python 6631.8000
+OK    [changed] Budget variance Food and beverage cost Resort: excel 37718.3624999998 python 37718.3625
+OK    [changed] Budget variance Food and beverage cost Island: excel 6631.79999999993 python 6631.8000
+OK    [changed] Budget variance Food and beverage cost Group: excel 50981.9624999994 python 50981.9625
+OK    [changed] Budget variance Utilities and energy City: excel -3000.00000000006 python -3000.0000
+OK    [changed] Budget variance Utilities and energy Resort: excel -11000 python -11000.0000
+OK    [changed] Budget variance Utilities and energy Island: excel -3300 python -3300.0000
+OK    [changed] Budget variance Utilities and energy Group: excel -17300 python -17300.0000
+OK    [changed] Budget variance Sales and marketing City: excel 9947.69999999984 python 9947.7000
+OK    [changed] Budget variance Sales and marketing Resort: excel 34816.9499999997 python 34816.9500
+OK    [changed] Budget variance Sales and marketing Island: excel 9947.6999999999 python 9947.7000
+OK    [changed] Budget variance Sales and marketing Group: excel 54712.3499999994 python 54712.3500
+OK    [changed] Budget variance Repairs and maintenance City: excel -1200 python -1200.0000
+OK    [changed] Budget variance Repairs and maintenance Resort: excel -4500 python -4500.0000
+OK    [changed] Budget variance Repairs and maintenance Island: excel -1300 python -1300.0000
+OK    [changed] Budget variance Repairs and maintenance Group: excel -7000 python -7000.0000
+OK    [changed] Budget variance Other operating costs City: excel -1600.00000000003 python -1600.0000
+OK    [changed] Budget variance Other operating costs Resort: excel -4500 python -4500.0000
+OK    [changed] Budget variance Other operating costs Island: excel -1400 python -1400.0000
+OK    [changed] Budget variance Other operating costs Group: excel -7500.00000000012 python -7500.0000
+OK    [changed] Budget variance Total operating costs City: excel 779.499999999534 python 779.5000
+OK    [changed] Budget variance Total operating costs Resort: excel 10535.3124999981 python 10535.3125
+OK    [changed] Budget variance Total operating costs Island: excel 579.499999999534 python 579.5000
+OK    [changed] Budget variance Total operating costs Group: excel 11894.3124999981 python 11894.3125
+OK    [changed] Budget variance GOP (gross operating profit) City: excel 105329.299999999 python 105329.3000
+OK    [changed] Budget variance GOP (gross operating profit) Resort: excel 424676.562499998 python 424676.5625
+OK    [changed] Budget variance GOP (gross operating profit) Island: excel 98897.4999999995 python 98897.5000
+OK    [changed] Budget variance GOP (gross operating profit) Group: excel 628903.362499997 python 628903.3625
+OK    [changed] Budget variance Management fee City: excel 14777.2819999998 python 14777.2820
+OK    [changed] Budget variance Management fee Resort: excel 59876.1312499996 python 59876.1312
+OK    [changed] Budget variance Management fee Island: excel 13868.8299999999 python 13868.8300
+OK    [changed] Budget variance Management fee Group: excel 88522.2432499994 python 88522.2432
+OK    [changed] Budget variance EBITDA City: excel 90552.0179999991 python 90552.0180
+OK    [changed] Budget variance EBITDA Resort: excel 364800.431249999 python 364800.4312
+OK    [changed] Budget variance EBITDA Island: excel 85028.6699999996 python 85028.6700
+OK    [changed] Budget variance EBITDA Group: excel 540381.119249998 python 540381.1192
+OK    [changed] Budget variance Volume effect (rooms revenue) City: excel 112391.894999999 python 112391.8950
+OK    [changed] Budget variance Volume effect (rooms revenue) Resort: excel 415696.049999998 python 415696.0500
+OK    [changed] Budget variance Volume effect (rooms revenue) Island: excel 105573.6 python 105573.6000
+OK    [changed] Budget variance Volume effect (rooms revenue) Group: excel 633661.544999997 python 633661.5450
+OK    [changed] Budget variance Price effect (rooms revenue) City: excel -27670.6500000004 python -27670.6500
+OK    [changed] Budget variance Price effect (rooms revenue) Resort: excel -102343.5 python -102343.5000
+OK    [changed] Budget variance Price effect (rooms revenue) Island: excel -25992.0000000004 python -25992.0000
+OK    [changed] Budget variance Price effect (rooms revenue) Group: excel -156006.150000001 python -156006.1500
+OK    [changed] check 9 volume + price − rooms revenue variance City: 0
+OK    [changed] check 9 volume + price − rooms revenue variance Resort: 0
+OK    [changed] check 9 volume + price − rooms revenue variance Island: 0
+      587 results compared after the change
 
-607 of 607 checks passed; 0 failed.
+5b. ZERO-GROWTH TEST (budget at 0% price and 0% volume)
+OK    zero growth: budget EBITDA City 912000 = Checks 4d 912000
+OK    zero growth: budget EBITDA Resort 5220000 = Checks 4d 5220000
+OK    zero growth: budget EBITDA Island 720000 = Checks 4d 720000
+OK    zero growth: budget EBITDA Group 6852000 = Checks 4d 6852000
+
+1211 of 1211 checks passed; 0 failed.
